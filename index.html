@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1c;--glass:rgba(255,255,255,.06);--line:rgba(120,200,255,.18);--c1:#2ee6d6;--c2:#8b5cff;--tx:#e8eeff;--mut:#8d98bd}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:15px 'Space Grotesk',system-ui,sans-serif;color:var(--tx);min-height:100vh;padding:14px 14px 90px;
+background:radial-gradient(circle at 15% -5%,#2a1a6e,transparent 45%),radial-gradient(circle at 100% 25%,#06404d,transparent 42%),var(--bg)}
+h2{font-size:22px;margin:6px 0}h3{font-size:16px;margin:18px 0 8px}small,.mut{color:var(--mut);font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chips button{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--tx);font:inherit}
+.chips button.on{background:linear-gradient(90deg,var(--c1),var(--c2));border-color:transparent;color:#041018;font-weight:700}
+.hero{margin:12px 0;padding:20px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(139,92,255,.35),rgba(46,230,214,.18));box-shadow:0 0 28px rgba(139,92,255,.25)}
+.hero p{margin:4px 0 14px;color:var(--mut)}
+.btn{display:inline-block;padding:10px 18px;border-radius:14px;background:linear-gradient(90deg,var(--c1),var(--c2));color:#041018;font-weight:700}
+.btn.ghost{background:var(--glass);border:1px solid var(--line);color:var(--tx)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.row h3{margin:0}.row a{color:var(--c1);font-size:13px}
+.scroll{display:flex;gap:12px;overflow-x:auto;padding:8px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(8px)}
+.scroll .card{width:150px;flex:none}.card b{display:block;margin:8px 0 2px;font-size:14px}
+.cv{height:84px;border-radius:12px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,rgba(139,92,255,.4),rgba(46,230,214,.25))}
+.cv.big{height:130px;font-size:60px}.cv.sm{width:46px;height:46px;font-size:22px;flex:none}
+.ep{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:var(--glass)}
+.ep>div{flex:1}.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);flex:none}.dot.on{background:var(--c1);border-color:var(--c1);box-shadow:0 0 8px var(--c1)}
+.acts{display:flex;gap:10px;margin:14px 0}.tag{font-style:normal;color:var(--c1)}
+.in{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--tx);font:inherit;margin-bottom:8px}
+.empty{padding:30px 10px;text-align:center;color:var(--mut)}.sk{height:120px;border-radius:16px;margin:14px 0;background:linear-gradient(90deg,var(--glass),rgba(255,255,255,.12),var(--glass));background-size:200%;animation:s 1.2s infinite}
+@keyframes s{to{background-position:-200%}}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;border-radius:20px;border:1px solid var(--line);background:rgba(10,16,40,.85);backdrop-filter:blur(14px)}
+nav button{flex:1;padding:12px 0;background:none;border:0;color:var(--mut);font:inherit;font-size:12px}nav button.on{color:var(--c1)}nav span{display:block;font-size:20px}
+</style></head><body>
+<div id="v"><div class="sk"></div><div class="sk"></div></div>
+<nav><button data-t="home"><span>🏠</span>Home</button><button data-t="search"><span>🔎</span>Search</button><button data-t="list"><span>📌</span>My List</button><button data-t="support"><span>❤️</span>Support</button></nav>
+<script>
+var tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#070b1c');tg.setBackgroundColor('#070b1c')}catch(e){}}
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var store={get:function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var D={channels:[],series:[],episodes:[]},tab='home',chan='all',sid=null,q='',list=store.get('list',[]),seen=store.get('seen',{});
+function eps(id){return D.episodes.filter(function(e){return e.series_id==id})}
+function ch(id){return D.channels.filter(function(c){return c.channel_id==id})[0]||{}}
+function ser(id){return D.series.filter(function(s){return s.series_id==id})[0]}
+function buzz(){try{tg.HapticFeedback.impactOccurred('light')}catch(e){}}
+function card(s){return '<div class="card" onclick="openS(\''+esc(s.series_id)+'\')"><div class="cv">'+esc(s.cover||'📖')+'</div><b>'+esc(s.title)+'</b><small>'+eps(s.series_id).length+' episodes, '+esc(s.status)+'</small></div>'}
+function homeV(){
+  if(!D.series.length)return '<p class="empty">No series yet. Add rows in the Series tab of your Google Sheet.</p>';
+  var h='<div class="chips"><button class="'+(chan=='all'?'on':'')+'" onclick="setChan(\'all\')">All</button>'+D.channels.map(function(c){return '<button class="'+(chan==c.channel_id?'on':'')+'" onclick="setChan(\''+esc(c.channel_id)+'\')">'+esc(c.icon)+' '+esc(c.name)+'</button>'}).join('')+'</div>';
+  var le=D.episodes[D.episodes.length-1],ls=le&&ser(le.series_id);
+  if(ls)h+='<div class="hero" onclick="openS(\''+esc(ls.series_id)+'\')"><small>New episode</small><h2>'+esc(ls.title)+'</h2><p>'+esc(le.title)+', '+esc(le.duration)+'</p><span class="btn">Open playlist</span></div>';
+  D.channels.filter(function(c){return chan=='all'||c.channel_id==chan}).forEach(function(c){
+    var ss=D.series.filter(function(s){return s.channel_id==c.channel_id});if(!ss.length)return;
+    h+='<div class="row"><h3>'+esc(c.name)+'</h3><a onclick="join(\''+esc(c.channel_id)+'\')">Join channel</a></div><div class="scroll">'+ss.map(card).join('')+'</div>'});
+  return h}
+function seriesV(){
+  var s=ser(sid),e=eps(sid),c=ch(s.channel_id),saved=list.indexOf(sid)>-1,nx=e.filter(function(x){return!seen[x.episode_id]})[0]||e[0];
+  return '<div class="cv big">'+esc(s.cover||'📖')+'</div><h2>'+esc(s.title)+'</h2><small>'+esc(c.name)+' - <i class="tag">'+esc(s.status)+'</i></small><p style="margin-top:8px">'+esc(s.intro)+'</p>'
+  +'<div class="acts">'+(nx?'<span class="btn" onclick="play(\''+esc(nx.episode_id)+'\')">'+(seen[nx.episode_id]?'Watch again':'Watch '+esc(nx.part))+'</span>':'')
+  +'<span class="btn ghost" onclick="toggle(\''+esc(sid)+'\')">'+(saved?'In My List':'Add to My List')+'</span></div><h3>Playlist: '+e.length+' episodes</h3>'
+  +(e.map(function(x){return '<div class="ep" onclick="play(\''+esc(x.episode_id)+'\')"><i class="dot '+(seen[x.episode_id]?'on':'')+'"></i><div><b>'+esc(x.part)+'</b><br><small>'+esc(x.title)+'</small></div><small>'+esc(x.duration)+'</small></div>'}).join('')||'<p class="empty">Episodes are coming soon.</p>')}
+function resH(){
+  var t=q.trim().toLowerCase();
+  if(!t)return '<div class="grid">'+D.series.map(card).join('')+'</div>';
+  var ss=D.series.filter(function(s){return(s.title+' '+s.intro+' '+s.genre).toLowerCase().indexOf(t)>-1});
+  var ee=D.episodes.filter(function(e){return(e.title+' '+e.part).toLowerCase().indexOf(t)>-1}).slice(0,20);
+  var h=(ss.length?'<h3>Series</h3><div class="grid">'+ss.map(card).join('')+'</div>':'')+(ee.length?'<h3>Episodes</h3>'+ee.map(function(x){return '<div class="ep" onclick="openS(\''+esc(x.series_id)+'\')"><div><b>'+esc(x.title)+'</b><br><small>'+esc(x.part)+'</small></div></div>'}).join(''):'');
+  return h||'<p class="empty">Nothing found. Try another name.</p>'}
+function searchV(){return '<input id="q" class="in" placeholder="Search series or episodes" value="'+esc(q)+'" oninput="q=this.value;$(\'#res\').innerHTML=resH()"><div id="res">'+resH()+'</div>'}
+function listV(){var ss=list.map(ser).filter(Boolean);return '<h2>My List</h2>'+(ss.length?'<div class="grid">'+ss.map(card).join('')+'</div>':'<p class="empty">Nothing saved yet. Open a series and tap Add to My List.</p>')}
+function supportV(){return '<h2>Support us</h2><p class="mut" style="margin-bottom:12px">Join a channel, then send a gift or a Star reaction from the channel page.</p>'+D.channels.map(function(c){return '<div class="ep" onclick="join(\''+esc(c.channel_id)+'\')"><div class="cv sm">'+esc(c.icon||'📡')+'</div><div><b>'+esc(c.name)+'</b><br><small>Join and send a gift or Stars</small></div></div>'}).join('')}
+function render(){
+  if(tg){sid?tg.BackButton.show():tg.BackButton.hide()}
+  $('#v').innerHTML=sid?seriesV():({home:homeV,search:searchV,list:listV,support:supportV})[tab]();
+  [].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.t==tab&&!sid)});
+  window.scrollTo(0,0)}
+function setChan(c){chan=c;render()}
+function openS(id){sid=id;buzz();render()}
+function toggle(id){var i=list.indexOf(id);i>-1?list.splice(i,1):list.push(id);store.set('list',list);buzz();render()}
+function play(id){var e=D.episodes.filter(function(x){return x.episode_id==id})[0];if(!e)return;seen[id]=1;store.set('seen',seen);
+  tg?tg.openLink(e.youtube_url):window.open(e.youtube_url,'_blank')}
+function join(id){var l=ch(id).telegram_link;if(!l)return;(tg&&/t\.me/.test(l))?tg.openTelegramLink(l):window.open(l,'_blank')}
+[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){tab=b.dataset.t;sid=null;buzz();render()}});
+if(tg)tg.BackButton.onClick(function(){sid=null;render()});
+var API_URL='https://script.google.com/macros/s/AKfycbyupcqZcwqfieoDEUPDMLi4SRil3bmWJlvr4JfO5o2tBRmjvpjooyfOPTww3alGG6fuag/exec';
+function load(){fetch(API_URL+'?api=catalog').then(function(r){return r.json()}).then(function(d){D=d;render()}).catch(function(){$('#v').innerHTML='<p class="empty">Could not load. Check your internet and <a onclick="load()" style="color:var(--c1)">try again</a>.</p>'})}
+load();
+</script></body></html>

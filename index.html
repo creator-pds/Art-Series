@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080f" />
+  <meta name="color-scheme" content="dark" />
+  <title>ART SERIES — Digital Entertainment & Community Platform</title>
+
+  <!-- Official Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Clean Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-base: #07080f;
+      --bg-elevated: #0e101c;
+      --bg-card: #131626;
+      --bg-card-hover: #191d32;
+      --bg-glass: rgba(9, 11, 20, 0.94);
+      --bg-glass-light: rgba(255, 255, 255, 0.08);
+      --bg-glass-strong: rgba(255, 255, 255, 0.14);
+
+      --accent-start: #4f46e5;
+      --accent-end: #7c3aed;
+      --accent-gradient: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
+      --accent-glow: rgba(124, 58, 237, 0.35);
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-text: #a5b4fc;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --badge-new: #e11d48;
+      --badge-short: #0ea5e9;
+      --badge-fav: #f43f5e;
+      --badge-success: #10b981;
+      --badge-warn: #f59e0b;
+      --badge-gold: #fbbf24;
+
+      --radius-xs: 6px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+
+      --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --text-xs: 0.72rem;
+      --text-sm: 0.84rem;
+      --text-base: 0.95rem;
+      --text-lg: 1.12rem;
+      --text-xl: 1.35rem;
+
+      --header-height: 56px;
+      --nav-height: 64px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-smooth: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body[data-theme="crimson-eclipse"] {
+      --accent-start: #e11d48;
+      --accent-end: #9333ea;
+      --accent-glow: rgba(225, 29, 72, 0.38);
+      --accent-soft: rgba(225, 29, 72, 0.18);
+      --accent-text: #fda4af;
+    }
+    body[data-theme="cyber-emerald"] {
+      --accent-start: #059669;
+      --accent-end: #0284c7;
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --accent-text: #6ee7b7;
+    }
+    body[data-theme="royal-amber"] {
+      --accent-start: #d97706;
+      --accent-end: #7c3aed;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --accent-text: #fcd34d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      margin: 0; padding: 0; width: 100%;
+      background-color: var(--bg-base); color: var(--text-primary);
+      font-family: var(--font-family); font-size: 16px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background-color: var(--bg-base);
+      overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button {
+      cursor: pointer; border: none; background: none; padding: 0; min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      touch-action: manipulation;
+      transition: transform var(--transition-fast), opacity var(--transition-fast), background-color var(--transition-fast);
+    }
+    button:active { transform: scale(0.97); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent-text); outline-offset: 2px;
+    }
+    img { display: block; max-width: 100%; }
+
+    .app-shell {
+      min-height: 100dvh; width: 100%; max-width: 960px; margin: 0 auto;
+      overflow-x: clip; padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 32px);
+      position: relative;
+    }
+    .app-shell.player-mode { padding-bottom: calc(var(--safe-bottom) + 32px); }
+    .view-container { animation: pageFade var(--transition-smooth); }
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+
+    .top-header {
+      position: sticky; top: 0; z-index: 50; background: var(--bg-glass);
+      border-bottom: 1px solid var(--border-subtle); padding-top: var(--safe-top); transform: translateZ(0);
+    }
+    .top-bar {
+      height: var(--header-height); padding: 0 var(--space-lg);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; min-width: 0; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px; background: var(--accent-gradient);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px var(--accent-glow); flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.06rem; font-weight: 800; letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      width: 40px; height: 40px; min-height: 40px; border-radius: var(--radius-full);
+      color: var(--text-primary); background: transparent; position: relative;
+    }
+    .icon-btn:hover { background: var(--bg-glass-light); }
+    .notif-dot {
+      position: absolute; top: 8px; right: 8px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--badge-new); border: 1.5px solid var(--bg-base);
+    }
+    .xp-pill {
+      min-height: 32px; padding: 0 10px; border-radius: var(--radius-full);
+      background: var(--accent-soft); border: 1px solid rgba(165, 180, 252, 0.28);
+      color: var(--accent-text); font-size: 0.7rem; font-weight: 800;
+    }
+
+    .chips-strip {
+      display: flex; align-items: center; gap: 8px; padding: 0 var(--space-lg) 12px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+      scrollbar-width: none;
+    }
+    .chips-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      min-height: 36px; padding: 0 14px; border-radius: var(--radius-full);
+      background: var(--bg-glass-light); border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .chip.active { background: #ffffff; color: #07080f; border-color: #ffffff; }
+
+    .btn-primary-white {
+      background: #ffffff; color: #07080f; font-weight: 700; font-size: var(--text-sm);
+      padding: 0 18px; border-radius: var(--radius-sm); min-height: 44px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff; font-weight: 600; font-size: var(--text-sm);
+      padding: 0 14px; border-radius: var(--radius-sm); min-height: 44px;
+    }
+    .btn-accent {
+      background: var(--accent-gradient); color: #ffffff; font-weight: 700; font-size: var(--text-sm);
+      padding: 0 18px; border-radius: var(--radius-sm); min-height: 44px;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+    .btn-disabled { opacity: 0.42; pointer-events: none; }
+    .btn-fav-active { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+
+    .hero-section { position: relative; width: 100%; overflow: hidden; background: var(--bg-elevated); touch-action: pan-y; }
+    .hero-track {
+      display: flex; overflow-x: auto; scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none;
+    }
+    .hero-track::-webkit-scrollbar { display: none; }
+    .hero-slide {
+      flex: 0 0 100%; width: 100%; scroll-snap-align: start; position: relative;
+      aspect-ratio: 16 / 13; max-height: 440px; min-height: 320px;
+      display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+    }
+    @media (min-width: 640px) { .hero-slide { aspect-ratio: 16 / 9; } }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .hero-fallback-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 75% 25%, #312e81 0%, #1e1b4b 45%, #07080f 100%);
+      display: flex; align-items: center; justify-content: center; font-size: 4.5rem; pointer-events: none;
+    }
+    .hero-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(7,8,15,0.25) 0%, rgba(7,8,15,0.15) 35%, rgba(7,8,15,0.9) 76%, #07080f 100%);
+    }
+    .hero-content { position: relative; z-index: 2; padding: var(--space-lg); padding-bottom: 34px; max-width: 520px; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: var(--radius-full); background: rgba(79, 70, 229, 0.34);
+      border: 1px solid rgba(165, 180, 252, 0.35); color: #e0e7ff;
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .hero-title {
+      margin: 0 0 6px; font-size: var(--text-xl); font-weight: 800; line-height: 1.2; color: #fff;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .hero-meta {
+      margin: 0 0 14px; font-size: var(--text-xs); color: var(--text-secondary);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .hero-actions { display: flex; align-items: center; gap: 10px; }
+    .hero-dots {
+      position: absolute; bottom: 10px; left: var(--space-lg); right: var(--space-lg);
+      display: flex; align-items: center; justify-content: center; gap: 6px; z-index: 3;
+    }
+    .hero-dot { min-height: 28px; min-width: 28px; padding: 0; background: transparent; }
+    .hero-dot::after {
+      content: ''; width: 6px; height: 6px; border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.35); transition: all var(--transition-smooth);
+    }
+    .hero-dot.active::after { width: 20px; background: #ffffff; }
+
+    .hub-quick-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding: 14px var(--space-lg) 0;
+    }
+    .hub-tile {
+      flex-direction: column; gap: 5px; padding: 10px 6px; border-radius: var(--radius-md);
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      font-size: 0.7rem; font-weight: 700; color: var(--text-secondary); min-height: 68px;
+    }
+    .hub-tile-icon { font-size: 1.35rem; line-height: 1; }
+
+    .rail-section { margin-top: var(--space-xl); }
+    .rail-header {
+      padding: 0 var(--space-lg); margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .rail-title {
+      margin: 0; font-size: var(--text-lg); font-weight: 700; color: var(--text-primary);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .rail-badge-count {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px;
+      border-radius: var(--radius-full); background: var(--bg-glass-light); color: var(--text-muted);
+    }
+    .rail-link { font-size: var(--text-xs); font-weight: 600; color: var(--accent-text); min-height: 36px; padding: 0 8px; }
+    .rail-scroll {
+      display: flex; gap: 12px; padding: 0 var(--space-lg) 4px;
+      overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none;
+    }
+    .rail-scroll::-webkit-scrollbar { display: none; }
+
+    .ep-card {
+      flex: 0 0 228px; width: 228px; scroll-snap-align: start; text-align: left;
+      display: flex; flex-direction: column; align-items: stretch; padding: 0; touch-action: pan-x pan-y;
+    }
+    .ep-thumb-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-md);
+      overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-subtle);
+    }
+    .ep-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .short-card {
+      flex: 0 0 150px; width: 150px; scroll-snap-align: start; text-align: left;
+      display: flex; flex-direction: column; align-items: stretch; padding: 0; touch-action: pan-x pan-y;
+    }
+    .short-thumb-wrap {
+      position: relative; width: 100%; aspect-ratio: 9 / 14; border-radius: var(--radius-md);
+      overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-subtle);
+    }
+    .short-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .thumb-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0f172a 100%);
+      display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    }
+    .badge-new {
+      position: absolute; top: 8px; left: 8px; background: var(--badge-new); color: #fff;
+      font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase;
+    }
+    .badge-short {
+      position: absolute; top: 8px; left: 8px; background: var(--badge-short); color: #fff;
+      font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase;
+    }
+    .badge-duration {
+      position: absolute; bottom: 8px; right: 8px; background: rgba(7,8,15,0.88); color: #f8fafc;
+      font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 5px;
+    }
+    .badge-part-pill {
+      position: absolute; bottom: 8px; left: 8px; background: rgba(79,70,229,0.92); color: #fff;
+      font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+    }
+    .progress-track { position: absolute; bottom: 0; left: 0; right: 0; height: 3.5px; background: rgba(255,255,255,0.24); }
+    .progress-fill { height: 100%; background: var(--accent-gradient); }
+    .ep-card-body { padding-top: 8px; }
+    .ep-card-title {
+      margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .ep-card-sub {
+      margin: 3px 0 0; font-size: var(--text-xs); color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .poster-card {
+      flex: 0 0 132px; width: 132px; scroll-snap-align: start; text-align: left;
+      display: flex; flex-direction: column; align-items: stretch; padding: 0; touch-action: pan-x pan-y;
+    }
+    @media (min-width: 640px) { .poster-card { flex-basis: 156px; width: 156px; } }
+    .poster-wrap {
+      position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: var(--radius-md);
+      overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .poster-wrap img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .poster-emoji-cover {
+      width: 100%; height: 100%; background: linear-gradient(155deg, #1e1b4b 0%, #312e81 48%, #090d16 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; text-align: center; gap: 8px;
+    }
+    .poster-emoji-icon { font-size: 2.6rem; line-height: 1; }
+    .poster-emoji-label {
+      font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.85);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .poster-status-badge {
+      position: absolute; top: 8px; right: 8px; background: rgba(7,8,15,0.88);
+      color: var(--text-secondary); font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    }
+    .poster-fav-dot {
+      position: absolute; top: 8px; left: 8px; background: rgba(244,63,94,0.92); color: #fff;
+      font-size: 0.65rem; width: 22px; height: 22px; border-radius: var(--radius-full);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .poster-ep-count {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 8px 6px;
+      background: linear-gradient(180deg, transparent 0%, rgba(7,8,15,0.92) 100%);
+      font-size: 0.68rem; font-weight: 600; color: #e2e8f0;
+    }
+    .poster-title {
+      margin: 7px 0 0; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary);
+      line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .poster-genre { margin: 2px 0 0; font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .series-hero {
+      position: relative; width: 100%; min-height: 290px; display: flex; flex-direction: column;
+      justify-content: flex-end; overflow: hidden; padding-top: calc(var(--safe-top) + 48px);
+    }
+    .series-backdrop {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      filter: blur(14px) brightness(0.45); transform: scale(1.12); pointer-events: none;
+    }
+    .series-hero-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(7,8,15,0.35) 0%, rgba(7,8,15,0.85) 68%, #07080f 100%);
+    }
+    .series-header-body { position: relative; z-index: 2; padding: 0 var(--space-lg) var(--space-lg); display: flex; gap: 16px; align-items: flex-end; }
+    .series-poster-mini {
+      width: 104px; aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden;
+      flex-shrink: 0; border: 1px solid var(--border-strong); background: var(--bg-card);
+    }
+    .series-poster-mini img { width: 100%; height: 100%; object-fit: cover; }
+    .series-info { flex: 1; min-width: 0; }
+    .series-channel-tag { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-xs); font-weight: 700; color: var(--accent-text); margin-bottom: 4px; }
+    .series-title { margin: 0 0 6px; font-size: var(--text-xl); font-weight: 800; line-height: 1.2; color: #fff; }
+    .series-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--text-muted); }
+    .series-actions-bar { padding: 0 var(--space-lg); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .series-actions-bar .btn-primary-white { flex: 1 1 150px; }
+    .series-intro-box { padding: var(--space-md) var(--space-lg) 0; }
+    .series-intro-text { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5; max-width: 46ch; }
+    .series-intro-text.clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .text-toggle-btn { min-height: 32px; font-size: var(--text-xs); font-weight: 700; color: var(--accent-text); padding: 0; margin-top: 2px; }
+    .episodes-toolbar {
+      padding: var(--space-xl) var(--space-lg) var(--space-md); display: flex;
+      align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle);
+    }
+    .sort-btn {
+      min-height: 36px; padding: 0 12px; border-radius: var(--radius-full);
+      background: var(--bg-glass-light); border: 1px solid var(--border-subtle);
+      font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary);
+    }
+    .episode-list { padding: var(--space-sm) var(--space-lg); display: flex; flex-direction: column; gap: 10px; }
+    .episode-row-card {
+      width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px;
+      border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    }
+    .episode-row-card.active-playing { background: var(--accent-soft); border-color: rgba(129, 140, 248, 0.5); }
+    .episode-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 44px; touch-action: pan-y; }
+    .episode-row-thumb { position: relative; width: 118px; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0; background: var(--bg-card); }
+    .episode-row-thumb img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .episode-row-info { flex: 1; min-width: 0; }
+    .episode-row-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
+    .episode-part-label { font-size: 0.7rem; font-weight: 700; color: var(--accent-text); text-transform: uppercase; }
+    .watched-pill {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 0.65rem; font-weight: 700;
+      color: var(--badge-success); background: rgba(16, 185, 129, 0.14); padding: 1px 6px; border-radius: 4px;
+    }
+    .episode-row-title {
+      margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); line-height: 1.32;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .episode-row-meta { margin: 4px 0 0; font-size: 0.72rem; color: var(--text-muted); }
+    .row-quick-btn { width: 40px; height: 40px; min-height: 40px; border-radius: var(--radius-full); color: var(--text-muted); flex-shrink: 0; }
+    .row-quick-btn.saved { color: var(--accent-text); background: var(--accent-soft); }
+
+    .player-sticky-wrap { position: sticky; top: 0; z-index: 45; background: #000; padding-top: var(--safe-top); border-bottom: 1px solid var(--border-subtle); }
+    .player-aspect-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+    .player-aspect-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .player-error-box {
+      position: absolute; inset: 0; padding: 20px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #07080f 100%); gap: 10px;
+    }
+    .player-details { padding: var(--space-lg); border-bottom: 1px solid var(--border-subtle); }
+    .player-series-link { min-height: 28px; padding: 0; font-size: var(--text-xs); font-weight: 700; color: var(--accent-text); margin-bottom: 4px; }
+    .player-ep-title { margin: 0 0 6px; font-size: var(--text-lg); font-weight: 800; line-height: 1.25; color: #fff; }
+    .player-meta { font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 14px; }
+    .player-controls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .player-secondary-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .player-secondary-row > * { flex: 1 1 100px; }
+
+    .community-box { padding: var(--space-lg); }
+    .card-surface {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: var(--space-lg); margin-bottom: 14px;
+    }
+    .poll-option {
+      width: 100%; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-md);
+      background: var(--bg-card); border: 1px solid var(--border-strong); margin-top: 8px;
+      position: relative; overflow: hidden; text-align: left; font-size: var(--text-sm); font-weight: 600;
+    }
+    .poll-option.voted { border-color: var(--accent-text); }
+    .poll-bar-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-soft); z-index: 0; pointer-events: none;
+    }
+    .poll-option > span { position: relative; z-index: 1; }
+
+    .comment-item {
+      padding: 12px; border-radius: var(--radius-md); background: var(--bg-card);
+      border: 1px solid var(--border-subtle); margin-top: 10px;
+    }
+    .comment-item.pinned { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.06); }
+    .comment-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .comment-author { font-size: var(--text-xs); font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+    .comment-body { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.4; }
+    .comment-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .mini-action-btn { min-height: 30px; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); padding: 0 6px; }
+    .reply-thread { margin-left: 18px; padding-left: 12px; border-left: 2px solid var(--border-strong); margin-top: 8px; }
+
+    .avatar-circle {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--accent-gradient);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: #fff;
+    }
+    .league-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); margin-bottom: 8px;
+    }
+    .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .stat-tile {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      padding: 10px; text-align: center;
+    }
+    .stat-val { font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+    .badge-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: var(--radius-full);
+      background: var(--accent-soft); border: 1px solid rgba(165, 180, 252, 0.25);
+      font-size: 0.72rem; font-weight: 700; color: var(--accent-text);
+    }
+
+    .wheel-stage {
+      position: relative; width: 268px; height: 268px; margin: 16px auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wheel-pointer {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 5;
+      width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent;
+      border-top: 22px solid #fbbf24; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+    }
+    .wheel-disc {
+      width: 100%; height: 100%; border-radius: 50%; border: 6px solid #1e2235;
+      box-shadow: 0 0 0 2px rgba(165, 180, 252, 0.35), 0 16px 36px rgba(0, 0, 0, 0.65);
+      transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.2, 1);
+      position: relative; overflow: hidden;
+      background: conic-gradient(
+        #4f46e5 0deg 60deg,
+        #0ea5e9 60deg 120deg,
+        #7c3aed 120deg 180deg,
+        #10b981 180deg 240deg,
+        #d97706 240deg 300deg,
+        #e11d48 300deg 360deg
+      );
+    }
+    .wheel-center-cap {
+      position: absolute; width: 58px; height: 58px; border-radius: 50%;
+      background: #07080f; border: 3px solid #ffffff; z-index: 4;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.72rem;
+    }
+    .wheel-legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+    .wheel-legend-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border-radius: var(--radius-sm); background: var(--bg-card); font-size: 0.74rem; font-weight: 600;
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .aria-header-card {
+      display: flex; align-items: center; gap: 14px; padding: var(--space-lg);
+      background: linear-gradient(135deg, rgba(79,70,229,0.24) 0%, rgba(124,58,237,0.14) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .aria-avatar {
+      width: 56px; height: 56px; border-radius: 50%; background: var(--accent-gradient);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 0 22px var(--accent-glow); position: relative;
+      animation: ariaPulse 3.2s infinite ease-in-out;
+    }
+    @keyframes ariaPulse {
+      0%, 100% { box-shadow: 0 0 14px var(--accent-glow); transform: scale(1); }
+      50% { box-shadow: 0 0 26px rgba(165, 180, 252, 0.65); transform: scale(1.03); }
+    }
+    .aria-ai-tag {
+      display: inline-block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em;
+      padding: 2px 7px; border-radius: 4px; background: rgba(14, 165, 233, 0.22);
+      color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.35); text-transform: uppercase;
+    }
+    .chat-feed { padding: var(--space-lg); display: flex; flex-direction: column; gap: 12px; }
+    .chat-bubble {
+      max-width: 86%; padding: 12px 14px; border-radius: var(--radius-lg);
+      font-size: var(--text-sm); line-height: 1.45;
+    }
+    .chat-bubble.aria {
+      align-self: flex-start; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); border-bottom-left-radius: 4px;
+    }
+    .chat-bubble.user {
+      align-self: flex-end; background: var(--accent-gradient); color: #fff; border-bottom-right-radius: 4px;
+    }
+    .aria-rec-card {
+      margin-top: 8px; padding: 10px; border-radius: var(--radius-md);
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .search-sticky {
+      position: sticky; top: 0; z-index: 45; background: var(--bg-glass);
+      padding: calc(var(--safe-top) + 12px) var(--space-lg) 12px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .search-input-wrap {
+      display: flex; align-items: center; background: var(--bg-card);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 0 12px; min-height: 48px;
+    }
+    .search-input { flex: 1; background: transparent; border: none; color: var(--text-primary); font-size: var(--text-base); padding: 10px 8px; outline: none; min-width: 0; }
+    .filter-drawer {
+      margin-top: 10px; padding: 12px; border-radius: var(--radius-md); background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .filter-field { display: flex; flex-direction: column; gap: 4px; }
+    .filter-label { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .filter-select, .form-input, .form-textarea {
+      width: 100%; background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 9px 12px; font-size: var(--text-sm); color: var(--text-primary); min-height: 42px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (min-width: 640px) { .grid-2col { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .grid-2col .poster-card { width: 100%; flex: none; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(3, 4, 10, 0.84);
+      display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+    .modal-card {
+      width: 100%; max-width: 480px; background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: var(--space-lg); max-height: 88dvh; overflow-y: auto;
+    }
+    .preview-box {
+      display: flex; align-items: center; gap: 12px; padding: 10px;
+      border-radius: var(--radius-md); background: var(--bg-card); margin-bottom: 14px;
+    }
+    .preview-box img { width: 92px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-xs); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 55;
+      background: var(--bg-glass); border-top: 1px solid var(--border-subtle); padding-bottom: var(--safe-bottom);
+    }
+    .bottom-nav-inner { max-width: 960px; margin: 0 auto; height: var(--nav-height); display: grid; grid-template-columns: repeat(5, 1fr); }
+    .nav-item {
+      flex-direction: column; gap: 3px; color: var(--text-muted); font-size: 0.64rem;
+      font-weight: 600; min-height: 52px; border-radius: 0;
+    }
+    .nav-item.active { color: #ffffff; }
+    .nav-item.active .nav-icon-pill { background: var(--accent-soft); color: var(--accent-text); }
+    .nav-icon-pill { padding: 4px 12px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, #1e233b 50%, var(--bg-card) 75%);
+      background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border-radius: var(--radius-md);
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .state-box { padding: 40px var(--space-lg); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .state-emoji { font-size: 2.4rem; line-height: 1; }
+    .state-title { margin: 0; font-size: var(--text-lg); font-weight: 700; }
+    .state-desc { margin: 0; font-size: var(--text-sm); color: var(--text-muted); max-width: 34ch; }
+
+    .toast {
+      position: fixed; bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px); left: 50%;
+      transform: translateX(-50%) translateY(16px); background: #1e2235; color: #fff;
+      border: 1px solid var(--border-strong); padding: 10px 18px; border-radius: var(--radius-full);
+      font-size: var(--text-xs); font-weight: 600; opacity: 0; pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease; z-index: 100; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CONFIG = {
+        APP_NAME: 'ART SERIES',
+        API_URL: 'https://script.google.com/macros/s/AKfycbyupcqZcwqfieoDEUPDMLi4SRil3bmWJlvr4JfO5o2tBRmjvpjooyfOPTww3alGG6fuag/exec?api=catalog',
+        SUPABASE_URL: 'https://sxhvgbqamalasbmrknmv.supabase.co',
+        SUPABASE_ANON_KEY: 'sb_publishable_d_Lvw4DlTrP39J738GIxNw_fRMYXSDP',
+        ADMIN_TELEGRAM_IDS: [],
+        FETCH_TIMEOUT_MS: 12000,
+        HERO_MAX_ITEMS: 5,
+        HERO_AUTOPLAY_MS: 6500,
+        MAX_CONTINUE_ITEMS: 30,
+        MAX_RECENT_SEARCHES: 8,
+        NEW_DAYS_THRESHOLD: 7,
+        SHORT_MAX_MINUTES: 10,
+        SPIN_COOLDOWN_MS: 24 * 60 * 60 * 1000,
+        WHEEL_SEGMENTS: [
+          { id: 'xp_50', label: '+50 Community XP', color: '#4f46e5', type: 'xp', value: 50 },
+          { id: 'badge_wheel', label: 'Lucky Spinner Badge', color: '#0ea5e9', type: 'badge', value: 'Lucky Spinner' },
+          { id: 'xp_100', label: '+100 Community XP', color: '#7c3aed', type: 'xp', value: 100 },
+          { id: 'theme_crimson', label: 'Crimson Eclipse Theme', color: '#10b981', type: 'theme', value: 'crimson-eclipse' },
+          { id: 'xp_150', label: '+150 Community XP', color: '#d97706', type: 'xp', value: 150 },
+          { id: 'theme_amber', label: 'Royal Amber Theme', color: '#e11d48', type: 'theme', value: 'royal-amber' }
+        ],
+        STORAGE_KEYS: {
+          CATALOG: 'art_series_catalog_v4',
+          MY_LIST: 'art_series_mylist_v4',
+          FAVOURITES: 'art_series_favs_v4',
+          WATCH_LATER: 'art_series_watchlater_v4',
+          SUBMISSIONS: 'art_series_submissions_v4',
+          WATCHED: 'art_series_watched_v4',
+          HISTORY: 'art_series_history_v4',
+          RECENT_SEARCH: 'art_series_recent_v4',
+          PROFILE: 'art_series_profile_v4',
+          COMMENTS: 'art_series_comments_v4',
+          POLLS: 'art_series_polls_v4',
+          FEEDBACK: 'art_series_feedback_v4',
+          NOTIFS: 'art_series_notifs_v4',
+          SPIN: 'art_series_spin_v4'
+        },
+        FALLBACK_CHANNELS: [
+          { channel_id: 'c1', name: 'Art Explainer', telegram_link: 'https://t.me/art_explainer', icon: '🎬' },
+          { channel_id: 'c2', name: 'ART Billionaire', telegram_link: 'https://t.me/Art_billionaireexplainer', icon: '👑' },
+          { channel_id: 'c3', name: 'RRT world', telegram_link: 'https://t.me/RRT_world', icon: '🌍' }
+        ]
+      };
+
+      const STATE = {
+        loading: true,
+        error: null,
+        channels: [],
+        series: [],
+        episodes: [],
+        channelMap: new Map(),
+        seriesMap: new Map(),
+        episodesBySeries: new Map(),
+
+        myList: [],
+        favourites: [],
+        watchLater: [],
+        submissions: [],
+        watched: {},
+        history: [],
+        recentSearches: [],
+
+        profile: {
+          userId: 'guest_user',
+          username: 'Story Explorer',
+          handle: '@explorer',
+          avatarLetter: 'A',
+          bio: 'Binge-watching cultivation & dark fantasy explainers on Art Series.',
+          joinDate: '2026-09-01',
+          xp: 120,
+          badges: ['Early Explorer'],
+          activeTheme: 'default',
+          unlockedThemes: ['default'],
+          verifiedStars: 0,
+          giftsSent: 0,
+          isAdmin: false,
+          notifPrefs: { newEpisodes: true, replies: true, polls: true }
+        },
+
+        polls: [],
+        comments: [],
+        blockedUsers: [],
+        feedbackList: [],
+        notifications: [],
+        spinState: { lastSpinAt: 0, rotation: 0, history: [], spinning: false },
+
+        ariaMessages: [
+          {
+            role: 'aria',
+            text: 'Namaste! I am ARIA, the official AI Assistant of Art Series. Ask me for novel recommendations, run a quick story quiz, or jump directly to any series!',
+            recs: []
+          }
+        ],
+        ariaQuiz: null,
+
+        route: { name: 'home', params: {} },
+        activeChannelFilter: 'all',
+        activeGenreFilter: 'all',
+        seriesSort: 'oldest',
+        introExpanded: false,
+        libraryTab: 'mylist',
+        communityTab: 'polls',
+        leagueTab: 'supporters',
+        leaguePeriod: 'monthly',
+        adminTab: 'overview',
+
+        searchQuery: '',
+        searchFiltersOpen: false,
+        searchChannel: 'all',
+        searchGenre: 'all',
+        searchStatus: 'all',
+        searchDuration: 'all',
+        submitModalOpen: false,
+        submitUrl: '',
+        submitTitle: '',
+        submitSeriesTitle: '',
+        submitChannelId: 'c3',
+        replyToCommentId: null,
+
+        heroIndex: 0,
+        heroPaused: false,
+        homeScrollY: 0,
+        youtubeEmbedFailed: false
+      };
+
+      let heroTimer = null;
+      let searchDebounceTimer = null;
+      let toastTimer = null;
+      let memoryStorageFallback = {};
+
+      const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+      function escapeHtml(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function cleanStr(val) {
+        if (val === null || val === undefined) return '';
+        const s = String(val).trim();
+        return (s === 'undefined' || s === 'null') ? '' : s;
+      }
+
+      function pluralize(count, singular, plural) {
+        const n = Number(count) || 0;
+        return `${n} ${n === 1 ? singular : (plural || singular + 's')}`;
+      }
+
+      function computeLevel(xp) {
+        const safeXp = Math.max(0, Number(xp) || 0);
+        const level = Math.floor(safeXp / 250) + 1;
+        const currentLevelXp = safeXp % 250;
+        const pct = Math.min(100, Math.round((currentLevelXp / 250) * 100));
+        return { level, currentLevelXp, nextLevelXp: 250, pct };
+      }
+
+      function awardXp(points, reason) {
+        const pts = Number(points) || 0;
+        if (pts <= 0) return;
+        const oldLvl = computeLevel(STATE.profile.xp).level;
+        STATE.profile.xp += pts;
+        const newLvl = computeLevel(STATE.profile.xp).level;
+        if (newLvl > oldLvl) {
+          pushNotification('Level Up!', `You reached Level ${newLvl} on Art Series!`);
+          if (!STATE.profile.badges.includes(`Level ${newLvl} Vanguard`)) {
+            STATE.profile.badges.push(`Level ${newLvl} Vanguard`);
+          }
+        }
+        storageSet(CONFIG.STORAGE_KEYS.PROFILE, STATE.profile);
+        if (reason) showToast(`+${pts} XP • ${reason}`);
+      }
+
+      function pushNotification(title, body) {
+        STATE.notifications.unshift({
+          id: 'n_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          title, body, time: 'Just now', read: false
+        });
+        STATE.notifications = STATE.notifications.slice(0, 30);
+        storageSet(CONFIG.STORAGE_KEYS.NOTIFS, STATE.notifications);
+      }
+
+      function applyActiveTheme() {
+        const theme = STATE.profile.activeTheme || 'default';
+        if (theme === 'default') document.body.removeAttribute('data-theme');
+        else document.body.setAttribute('data-theme', theme);
+      }
+
+      function parseDurationMinutes(durStr) {
+        const s = cleanStr(durStr).toLowerCase();
+        if (!s) return -1;
+        let total = 0;
+        const hMatch = s.match(/(\d+)\s*h/);
+        const mMatch = s.match(/(\d+)\s*m/);
+        if (hMatch) total += parseInt(hMatch[1], 10) * 60;
+        if (mMatch) total += parseInt(mMatch[1], 10);
+        if (total > 0) return total;
+        const colon = s.split(':').map(Number);
+        if (colon.length === 3 && !colon.some(Number.isNaN)) return colon[0] * 60 + colon[1];
+        if (colon.length === 2 && !colon.some(Number.isNaN)) return colon[0];
+        return -1;
+      }
+
+      function isShortVideo(ep) {
+        if (!ep) return false;
+        const title = cleanStr(ep.title).toLowerCase();
+        const url = cleanStr(ep.youtube_url).toLowerCase();
+        if (url.includes('/shorts/') || title.includes('#shorts') || title.includes('teaser') || title.includes('intro')) return true;
+        const mins = parseDurationMinutes(ep.duration);
+        return mins > 0 && mins <= CONFIG.SHORT_MAX_MINUTES;
+      }
+
+      function haptic(type) {
+        try {
+          if (!tg || !tg.HapticFeedback) return;
+          if (type === 'light' || type === 'medium' || type === 'heavy') tg.HapticFeedback.impactOccurred(type);
+          else if (type === 'success' || type === 'error' || type === 'warning') tg.HapticFeedback.notificationOccurred(type);
+          else tg.HapticFeedback.selectionChanged();
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function openExternalUrl(url) {
+        const safeUrl = cleanStr(url);
+        if (!safeUrl) return;
+        try {
+          if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(safeUrl) && tg && typeof tg.openTelegramLink === 'function') {
+            tg.openTelegramLink(safeUrl);
+            return;
+          }
+          if (tg && typeof tg.openLink === 'function') {
+            tg.openLink(safeUrl);
+            return;
+          }
+        } catch (_) {}
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      function storageGet(key) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (raw !== null) return JSON.parse(raw);
+        } catch (_) {}
+        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : null;
+      }
+
+      function storageSet(key, value) {
+        memoryStorageFallback[key] = value;
+        const serialized = JSON.stringify(value);
+        try { window.localStorage.setItem(key, serialized); } catch (_) {}
+        try {
+          if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === 'function' && serialized.length < 4000) {
+            tg.CloudStorage.setItem(key, serialized);
+          }
+        } catch (_) {}
+      }
+
+      function extractYouTubeId(url) {
+        const raw = cleanStr(url);
+        if (!raw) return '';
+        if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+        const patterns = [
+          /(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/v\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+          /[?&]v=([a-zA-Z0-9_-]{11})/
+        ];
+        for (const regex of patterns) {
+          const m = raw.match(regex);
+          if (m && m[1]) return m[1];
+        }
+        return '';
+      }
+
+      function getYouTubeThumb(youtubeUrl) {
+        const vid = extractYouTubeId(youtubeUrl);
+        return vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : '';
+      }
+
+      function isImageUrl(str) {
+        const s = cleanStr(str);
+        return /^https?:\/\//i.test(s) || /^data:image\//i.test(s);
+      }
+
+      function getSeriesCoverInfo(seriesItem) {
+        if (!seriesItem) return { type: 'gradient', value: '🎬' };
+        const rawCover = cleanStr(seriesItem.cover);
+        if (isImageUrl(rawCover)) return { type: 'image', value: rawCover };
+        const eps = STATE.episodesBySeries.get(seriesItem.series_id) || [];
+        for (let i = eps.length - 1; i >= 0; i--) {
+          const thumb = getYouTubeThumb(eps[i].youtube_url);
+          if (thumb) return { type: 'image', value: thumb };
+        }
+        return rawCover ? { type: 'emoji', value: rawCover } : { type: 'gradient', value: '🎬' };
+      }
+
+      function isEpisodeNew(dateStr) {
+        const raw = cleanStr(dateStr);
+        if (!raw) return false;
+        const parsed = Date.parse(raw);
+        if (Number.isNaN(parsed)) return false;
+        const diffDays = (Date.now() - parsed) / (1000 * 60 * 60 * 24);
+        return diffDays >= -1 && diffDays <= CONFIG.NEW_DAYS_THRESHOLD;
+      }
+
+      function formatPartLabel(part) {
+        const p = cleanStr(part);
+        if (!p) return 'Episode';
+        return /^\d+$/.test(p) ? `Part ${p}` : p;
+      }
+
+      function getRelatedSeries(targetSeries, limit = 6) {
+        if (!targetSeries) return [];
+        const targetGenres = new Set(cleanStr(targetSeries.genre).split(',').map(g => g.trim().toLowerCase()).filter(Boolean));
+        return STATE.series
+          .filter(s => s.series_id !== targetSeries.series_id)
+          .map(s => {
+            let score = (s.channel_id === targetSeries.channel_id) ? 2 : 0;
+            cleanStr(s.genre).split(',').map(g => g.trim().toLowerCase()).forEach(g => {
+              if (targetGenres.has(g)) score += 3;
+            });
+            return { series: s, score };
+          })
+          .filter(item => item.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, limit)
+          .map(item => item.series);
+      }
+
+      function normalizeCatalog(raw) {
+        const data = (raw && typeof raw === 'object') ? raw : {};
+        const rawChannels = Array.isArray(data.channels) ? data.channels : [];
+        const seenCh = new Set();
+        const normalizedChannels = [];
+        rawChannels.forEach((ch, idx) => {
+          if (!ch || typeof ch !== 'object') return;
+          const id = cleanStr(ch.channel_id) || `ch_${idx}`;
+          const name = cleanStr(ch.name);
+          if (!name || seenCh.has(id)) return;
+          seenCh.add(id);
+          normalizedChannels.push({ channel_id: id, name, telegram_link: cleanStr(ch.telegram_link), icon: cleanStr(ch.icon) || '📺' });
+        });
+        const finalChannels = normalizedChannels.length > 0 ? normalizedChannels : CONFIG.FALLBACK_CHANNELS.map(c => ({ ...c }));
+        const channelMap = new Map();
+        finalChannels.forEach(c => channelMap.set(c.channel_id, c));
+
+        const rawSeries = Array.isArray(data.series) ? data.series : [];
+        const seenSer = new Set();
+        const normalizedSeries = [];
+        const seriesMap = new Map();
+        rawSeries.forEach((s, idx) => {
+          if (!s || typeof s !== 'object') return;
+          const id = cleanStr(s.series_id) || `ser_${idx}`;
+          const title = cleanStr(s.title);
+          if (!title || seenSer.has(id)) return;
+          seenSer.add(id);
+          const item = {
+            series_id: id, channel_id: cleanStr(s.channel_id), title,
+            intro: cleanStr(s.intro), status: cleanStr(s.status), cover: cleanStr(s.cover), genre: cleanStr(s.genre)
+          };
+          normalizedSeries.push(item);
+          seriesMap.set(id, item);
+        });
+
+        const rawEpisodes = Array.isArray(data.episodes) ? data.episodes : [];
+        const seenEp = new Set();
+        const normalizedEpisodes = [];
+        const episodesBySeries = new Map();
+        rawEpisodes.forEach((ep, idx) => {
+          if (!ep || typeof ep !== 'object') return;
+          const id = cleanStr(ep.episode_id) || `ep_${idx}`;
+          const seriesId = cleanStr(ep.series_id);
+          if (!seriesId || seenEp.has(id)) return;
+          seenEp.add(id);
+          const item = {
+            episode_id: id, series_id: seriesId, part: cleanStr(ep.part),
+            title: cleanStr(ep.title) || formatPartLabel(ep.part),
+            duration: cleanStr(ep.duration), youtube_url: cleanStr(ep.youtube_url),
+            date: cleanStr(ep.date), sheetIndex: idx
+          };
+          normalizedEpisodes.push(item);
+          if (!episodesBySeries.has(seriesId)) episodesBySeries.set(seriesId, []);
+          episodesBySeries.get(seriesId).push(item);
+        });
+
+        STATE.channels = finalChannels;
+        STATE.series = normalizedSeries;
+        STATE.episodes = normalizedEpisodes;
+        STATE.channelMap = channelMap;
+        STATE.seriesMap = seriesMap;
+        STATE.episodesBySeries = episodesBySeries;
+      }
+
+      async function fetchWithTimeout(url, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, { method: 'GET', signal: controller.signal, headers: { 'Accept': 'application/json' } });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return await response.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function loadCatalog(forceRefresh = false) {
+        const cached = storageGet(CONFIG.STORAGE_KEYS.CATALOG);
+        if (cached && !forceRefresh) {
+          normalizeCatalog(cached);
+          STATE.loading = false;
+          renderApp();
+        } else {
+          STATE.loading = true;
+          renderApp();
+        }
+        try {
+          const fresh = await fetchWithTimeout(CONFIG.API_URL, CONFIG.FETCH_TIMEOUT_MS);
+          storageSet(CONFIG.STORAGE_KEYS.CATALOG, fresh);
+          normalizeCatalog(fresh);
+          STATE.loading = false;
+          STATE.error = null;
+          renderApp();
+        } catch (err) {
+          if (!cached) {
+            STATE.loading = false;
+            STATE.error = 'Could not load catalog. Check connection and retry.';
+            renderApp();
+          }
+        }
+      }
+
+      function seedCommunityDefaults() {
+        if (STATE.polls.length === 0) {
+          STATE.polls = [
+            {
+              id: 'poll_1',
+              question: 'Which mega-marathon should we drop next weekend?',
+              multi: false,
+              endsAt: Date.now() + 3 * 24 * 60 * 60 * 1000,
+              isAdmin: true,
+              options: [
+                { id: 'o1', text: 'Hero of Darkness — Final Climax', votes: 148 },
+                { id: 'o2', text: 'Sovereign of the Three Realms — Part 32', votes: 192 },
+                { id: 'o3', text: 'Reverend Insanity — 8 Hour Special', votes: 164 }
+              ],
+              userVotes: []
+            },
+            {
+              id: 'poll_2',
+              question: 'Which genres do you want more of? (Multi-choice)',
+              multi: true,
+              endsAt: Date.now() + 5 * 24 * 60 * 60 * 1000,
+              isAdmin: false,
+              options: [
+                { id: 'g1', text: 'Dark Fantasy & Villain MC', votes: 89 },
+                { id: 'g2', text: 'System & LitRPG', votes: 112 },
+                { id: 'g3', text: 'Cultivation & Alchemy', votes: 95 }
+              ],
+              userVotes: []
+            }
+          ];
+          storageSet(CONFIG.STORAGE_KEYS.POLLS, STATE.polls);
+        }
+
+        if (STATE.comments.length === 0) {
+          STATE.comments = [
+            {
+              id: 'cm_1',
+              contextId: 'global',
+              author: 'RRT World Official',
+              handle: '@RRT_world',
+              badge: 'Creator',
+              text: 'Welcome to the upgraded Art Series Community! Drop your episode requests and vote in live polls.',
+              timestamp: '2h ago',
+              likes: 42,
+              likedByMe: false,
+              pinned: true,
+              replies: [
+                { id: 'rp_1', author: 'Kahn_Fan', text: 'Hero of Darkness Part 19 & 20 were fire!', timestamp: '1h ago' }
+              ]
+            }
+          ];
+          storageSet(CONFIG.STORAGE_KEYS.COMMENTS, STATE.comments);
+        }
+
+        if (STATE.feedbackList.length === 0) {
+          STATE.feedbackList = [
+            {
+              id: 'fb_1',
+              type: 'Feature Request',
+              title: 'Add offline watch-later & speed playback',
+              desc: 'Would love a quick Watch Later queue for 6-hour mega episodes.',
+              author: 'Aarav',
+              status: 'Implemented',
+              upvotes: 34,
+              upvoted: false,
+              adminReply: 'Added in Phase 3! Tap the clock icon on any episode.'
+            },
+            {
+              id: 'fb_2',
+              type: 'Suggestion',
+              title: 'Upload missing parts of SSS Awakening (Moon)',
+              desc: 'Parts 12–14 would complete the sanctuary arc.',
+              author: 'Anonymous',
+              status: 'Planned',
+              upvotes: 21,
+              upvoted: false,
+              adminReply: 'Scheduled for the next catalog sync.'
+            }
+          ];
+          storageSet(CONFIG.STORAGE_KEYS.FEEDBACK, STATE.feedbackList);
+        }
+
+        if (STATE.notifications.length === 0) {
+          STATE.notifications = [
+            { id: 'n1', title: 'Welcome to Art Series 2.0', body: 'Explore Art League, Daily Spin & Win, Polls, and ARIA AI.', time: 'Today', read: false }
+          ];
+          storageSet(CONFIG.STORAGE_KEYS.NOTIFS, STATE.notifications);
+        }
+      }
+
+      function toggleMyList(seriesId) {
+        if (!seriesId) return;
+        haptic('light');
+        const idx = STATE.myList.indexOf(seriesId);
+        if (idx >= 0) { STATE.myList.splice(idx, 1); showToast('Removed from My List'); }
+        else { STATE.myList.unshift(seriesId); showToast('Added to My List'); awardXp(10, 'Bookmarked Series'); }
+        storageSet(CONFIG.STORAGE_KEYS.MY_LIST, STATE.myList);
+        renderApp();
+      }
+
+      function toggleFavourite(seriesId) {
+        if (!seriesId) return;
+        haptic('medium');
+        const idx = STATE.favourites.indexOf(seriesId);
+        if (idx >= 0) { STATE.favourites.splice(idx, 1); showToast('Removed from Favourites'); }
+        else { STATE.favourites.unshift(seriesId); showToast('Added to Favourites ❤️'); awardXp(10, 'Added Favourite'); }
+        storageSet(CONFIG.STORAGE_KEYS.FAVOURITES, STATE.favourites);
+        renderApp();
+      }
+
+      function toggleWatchLater(episodeId) {
+        if (!episodeId) return;
+        haptic('light');
+        const idx = STATE.watchLater.indexOf(episodeId);
+        if (idx >= 0) { STATE.watchLater.splice(idx, 1); showToast('Removed from Watch Later'); }
+        else { STATE.watchLater.unshift(episodeId); showToast('Saved to Watch Later'); }
+        storageSet(CONFIG.STORAGE_KEYS.WATCH_LATER, STATE.watchLater);
+        renderApp();
+      }
+
+      function recordEpisodeWatch(episode) {
+        if (!episode) return;
+        const firstWatch = !STATE.watched[episode.episode_id];
+        STATE.watched[episode.episode_id] = true;
+        storageSet(CONFIG.STORAGE_KEYS.WATCHED, STATE.watched);
+        if (firstWatch) awardXp(15, 'Watched Episode');
+
+        const filtered = STATE.history.filter(item => item.series_id !== episode.series_id);
+        filtered.unshift({ series_id: episode.series_id, episode_id: episode.episode_id, updatedAt: Date.now(), progress: 100 });
+        STATE.history = filtered.slice(0, CONFIG.MAX_CONTINUE_ITEMS);
+        storageSet(CONFIG.STORAGE_KEYS.HISTORY, STATE.history);
+      }
+
+      function voteOnPoll(pollId, optionId) {
+        const poll = STATE.polls.find(p => p.id === pollId);
+        if (!poll) return;
+        haptic('medium');
+        const already = poll.userVotes.includes(optionId);
+        if (poll.multi) {
+          if (already) {
+            poll.userVotes = poll.userVotes.filter(id => id !== optionId);
+            const opt = poll.options.find(o => o.id === optionId);
+            if (opt && opt.votes > 0) opt.votes--;
+          } else {
+            poll.userVotes.push(optionId);
+            const opt = poll.options.find(o => o.id === optionId);
+            if (opt) opt.votes++;
+            awardXp(20, 'Poll Vote');
+          }
+        } else {
+          if (already) return;
+          poll.userVotes.forEach(prevId => {
+            const prevOpt = poll.options.find(o => o.id === prevId);
+            if (prevOpt && prevOpt.votes > 0) prevOpt.votes--;
+          });
+          poll.userVotes = [optionId];
+          const opt = poll.options.find(o => o.id === optionId);
+          if (opt) opt.votes++;
+          awardXp(20, 'Poll Vote');
+        }
+        storageSet(CONFIG.STORAGE_KEYS.POLLS, STATE.polls);
+        renderApp();
+      }
+
+      function postComment(contextId, rawText, parentId = null) {
+        const text = cleanStr(rawText);
+        if (text.length < 2) { showToast('Comment is too short'); return; }
+        if (/(https?:\/\/|t\.me\/)/i.test(text) && !STATE.profile.isAdmin) {
+          showToast('External links are restricted in comments');
+          return;
+        }
+        haptic('success');
+        if (parentId) {
+          const parent = STATE.comments.find(c => c.id === parentId);
+          if (parent) {
+            parent.replies = parent.replies || [];
+            parent.replies.push({
+              id: 'rp_' + Date.now(),
+              author: STATE.profile.username,
+              text,
+              timestamp: 'Just now'
+            });
+          }
+        } else {
+          STATE.comments.unshift({
+            id: 'cm_' + Date.now(),
+            contextId: contextId || 'global',
+            author: STATE.profile.username,
+            handle: STATE.profile.handle,
+            badge: `Lvl ${computeLevel(STATE.profile.xp).level}`,
+            text,
+            timestamp: 'Just now',
+            likes: 1,
+            likedByMe: true,
+            pinned: false,
+            replies: []
+          });
+        }
+        STATE.replyToCommentId = null;
+        storageSet(CONFIG.STORAGE_KEYS.COMMENTS, STATE.comments);
+        awardXp(25, 'Community Comment');
+        renderApp();
+      }
+
+      function spinDailyWheel() {
+        const now = Date.now();
+        const elapsed = now - (STATE.spinState.lastSpinAt || 0);
+        if (elapsed < CONFIG.SPIN_COOLDOWN_MS || STATE.spinState.spinning) {
+          showToast('Daily spin already claimed! Come back tomorrow.');
+          return;
+        }
+        haptic('heavy');
+        const segCount = CONFIG.WHEEL_SEGMENTS.length;
+        const winIndex = Math.floor(Math.random() * segCount);
+        const sliceDeg = 360 / segCount;
+        const targetAngle = 360 * 6 + (360 - (winIndex * sliceDeg + sliceDeg / 2));
+
+        STATE.spinState.spinning = true;
+        STATE.spinState.rotation = (STATE.spinState.rotation || 0) + targetAngle;
+        renderApp();
+
+        setTimeout(() => {
+          const prize = CONFIG.WHEEL_SEGMENTS[winIndex];
+          STATE.spinState.spinning = false;
+          STATE.spinState.lastSpinAt = Date.now();
+          STATE.spinState.history.unshift({
+            id: 'sp_' + Date.now(),
+            label: prize.label,
+            date: new Date().toLocaleDateString()
+          });
+          STATE.spinState.history = STATE.spinState.history.slice(0, 15);
+          storageSet(CONFIG.STORAGE_KEYS.SPIN, STATE.spinState);
+
+          if (prize.type === 'xp') {
+            awardXp(prize.value, `Spin Reward: ${prize.label}`);
+          } else if (prize.type === 'badge') {
+            if (!STATE.profile.badges.includes(prize.value)) STATE.profile.badges.push(prize.value);
+            storageSet(CONFIG.STORAGE_KEYS.PROFILE, STATE.profile);
+            showToast(`Unlocked Badge: ${prize.value}!`);
+          } else if (prize.type === 'theme') {
+            if (!STATE.profile.unlockedThemes.includes(prize.value)) STATE.profile.unlockedThemes.push(prize.value);
+            STATE.profile.activeTheme = prize.value;
+            applyActiveTheme();
+            storageSet(CONFIG.STORAGE_KEYS.PROFILE, STATE.profile);
+            showToast(`Unlocked & Applied: ${prize.label}!`);
+          }
+          pushNotification('Spin & Win Reward!', `You won ${prize.label}.`);
+          renderApp();
+        }, 4300);
+      }
+
+      function askAria(promptText) {
+        const q = cleanStr(promptText);
+        if (!q) return;
+        haptic('light');
+        STATE.ariaMessages.push({ role: 'user', text: q, recs: [] });
+
+        const lower = q.toLowerCase();
+        let replyText = '';
+        let recs = [];
+
+        if (lower.includes('quiz') || lower.includes('trivia')) {
+          const sampleSeries = STATE.series[Math.floor(Math.random() * Math.max(1, STATE.series.length))];
+          if (sampleSeries) {
+            const ch = STATE.channelMap.get(sampleSeries.channel_id);
+            const correctName = ch ? ch.name : 'RRT world';
+            const options = ['Art Explainer', 'ART Billionaire', 'RRT world'];
+            STATE.ariaQuiz = {
+              question: `Which official channel publishes "${sampleSeries.title}"?`,
+              options,
+              answer: correctName,
+              answered: false
+            };
+            replyText = `Let's test your story knowledge! Answer this trivia question to earn +30 XP:`;
+          } else {
+            replyText = 'Once the catalog finishes loading, I can quiz you on any novel in our library!';
+          }
+        } else if (lower.includes('recommend') || lower.includes('suggest') || lower.includes('best') || lower.includes('dark') || lower.includes('cultivation') || lower.includes('system')) {
+          const matches = STATE.series.filter(s =>
+            lower.includes('all') ||
+            (s.genre && s.genre.toLowerCase().split(',').some(g => lower.includes(g.trim()))) ||
+            lower.includes('recommend') || lower.includes('best')
+          ).slice(0, 3);
+          recs = matches.length > 0 ? matches : STATE.series.slice(0, 3);
+          replyText = `Here are my top picks from the Art Series catalog based on your vibe:`;
+        } else if (lower.includes('league') || lower.includes('star') || lower.includes('xp') || lower.includes('spin')) {
+          replyText = 'You earn XP by watching episodes (+15 XP), voting in polls (+20 XP), commenting (+25 XP), and spinning the free Daily Wheel in the Profile/League tab. Verified Telegram Stars are tracked separately on the Art League Supporter board.';
+        } else {
+          const foundSeries = STATE.series.filter(s =>
+            s.title.toLowerCase().includes(lower) ||
+            lower.split(/\s+/).some(w => w.length > 3 && s.title.toLowerCase().includes(w))
+          ).slice(0, 3);
+          if (foundSeries.length > 0) {
+            recs = foundSeries;
+            replyText = `I found ${pluralize(foundSeries.length, 'matching series')} in our catalog. Tap below to start watching:`;
+          } else {
+            recs = STATE.series.slice(0, 2);
+            replyText = `I'm ARIA, your Art Series AI guide! Try asking me to "Recommend dark fantasy novels", "Start a trivia quiz", or type any novel name like "Hero of Darkness".`;
+          }
+        }
+
+        STATE.ariaMessages.push({ role: 'aria', text: replyText, recs });
+        renderApp();
+      }
+
+      function parseHash() {
+        const raw = window.location.hash.replace(/^#\/?/, '');
+        if (!raw) return { name: 'home', params: {} };
+        const parts = raw.split('/');
+        const head = decodeURIComponent(parts[0] || '');
+        const arg1 = decodeURIComponent(parts[1] || '');
+        if (head === 'series' && arg1) return { name: 'series', params: { seriesId: arg1 } };
+        if (head === 'player' && arg1) return { name: 'player', params: { episodeId: arg1 } };
+        if (['search', 'community', 'aria', 'league', 'profile', 'spin', 'admin', 'mylist', 'support'].includes(head)) {
+          return { name: head, params: {} };
+        }
+        return { name: 'home', params: {} };
+      }
+
+      function navigate(name, params = {}, options = {}) {
+        if (STATE.route.name === 'home' && name !== 'home') STATE.homeScrollY = window.scrollY || 0;
+        if (name === 'series' && params.seriesId !== STATE.route.params.seriesId) STATE.introExpanded = false;
+        if (name === 'player') STATE.youtubeEmbedFailed = false;
+
+        let newHash = '#/';
+        if (name === 'series' && params.seriesId) newHash = `#/series/${encodeURIComponent(params.seriesId)}`;
+        else if (name === 'player' && params.episodeId) newHash = `#/player/${encodeURIComponent(params.episodeId)}`;
+        else if (name !== 'home') newHash = `#/${name}`;
+
+        if (window.location.hash !== newHash) {
+          if (options.replace) window.history.replaceState(null, '', newHash);
+          else { window.location.hash = newHash; return; }
+        }
+        STATE.route = { name, params };
+        syncTelegramChrome();
+        renderApp();
+      }
+
+      function handleBackNavigation() {
+        haptic('light');
+        if (STATE.submitModalOpen) { STATE.submitModalOpen = false; renderApp(); return; }
+        const current = STATE.route;
+        if (current.name === 'player') {
+          const ep = STATE.episodes.find(e => e.episode_id === current.params.episodeId);
+          if (ep && STATE.seriesMap.has(ep.series_id)) { navigate('series', { seriesId: ep.series_id }, { replace: true }); return; }
+        }
+        navigate('home', {}, { replace: true });
+      }
+
+      function syncTelegramChrome() {
+        if (!tg || !tg.BackButton) return;
+        try {
+          const topTabs = ['home', 'search', 'community', 'aria', 'profile'];
+          if (!topTabs.includes(STATE.route.name) || STATE.submitModalOpen) tg.BackButton.show();
+          else tg.BackButton.hide();
+        } catch (_) {}
+      }
+
+      const ICONS = {
+        play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>',
+        info: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+        home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        sparkles: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>',
+        user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        bookmark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+        bookmarkFilled: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+        heart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        heartFilled: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        clock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+        sliders: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>',
+        share: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>',
+        external: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+        back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>',
+        close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        sort: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+      };
+
+      function renderEpisodeCard(ep, options = {}) {
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const ch = ser ? STATE.channelMap.get(ser.channel_id) : null;
+        const thumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+        const isNew = isEpisodeNew(ep.date);
+        const isWatched = !!STATE.watched[ep.episode_id];
+        const progressPct = options.showProgress ? (isWatched ? 100 : 35) : 0;
+        const subtitle = ser ? `${ser.title}${ch ? ' • ' + ch.name : ''}` : (ch ? ch.name : '');
+
+        return `
+          <button type="button" class="ep-card" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">
+            <div class="ep-thumb-wrap">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(ep.title)}" loading="lazy" decoding="async" />` : `<div class="thumb-placeholder">🎬</div>`}
+              ${isNew ? `<span class="badge-new">NEW</span>` : ''}
+              ${ep.part ? `<span class="badge-part-pill">${escapeHtml(formatPartLabel(ep.part))}</span>` : ''}
+              ${ep.duration ? `<span class="badge-duration">${escapeHtml(ep.duration)}</span>` : ''}
+              ${progressPct > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${progressPct}%"></div></div>` : ''}
+            </div>
+            <div class="ep-card-body">
+              <p class="ep-card-title">${escapeHtml(ep.title)}</p>
+              <p class="ep-card-sub">${escapeHtml(subtitle)}</p>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderShortCard(ep) {
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const thumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+        return `
+          <button type="button" class="short-card" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">
+            <div class="short-thumb-wrap">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(ep.title)}" loading="lazy" decoding="async" />` : `<div class="thumb-placeholder">⚡</div>`}
+              <span class="badge-short">SHORT</span>
+              ${ep.duration ? `<span class="badge-duration">${escapeHtml(ep.duration)}</span>` : ''}
+            </div>
+            <div class="ep-card-body">
+              <p class="ep-card-title">${escapeHtml(ep.title)}</p>
+              <p class="ep-card-sub">${escapeHtml(ser ? ser.title : '')}</p>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderPosterCard(ser) {
+        const cover = getSeriesCoverInfo(ser);
+        const eps = STATE.episodesBySeries.get(ser.series_id) || [];
+        const isFav = STATE.favourites.includes(ser.series_id);
+        const coverHtml = cover.type === 'image'
+          ? `<img src="${escapeHtml(cover.value)}" alt="${escapeHtml(ser.title)}" loading="lazy" decoding="async" />`
+          : `<div class="poster-emoji-cover"><span class="poster-emoji-icon">${escapeHtml(cover.value)}</span><span class="poster-emoji-label">${escapeHtml(ser.title)}</span></div>`;
+
+        return `
+          <button type="button" class="poster-card" data-action="open-series" data-series-id="${escapeHtml(ser.series_id)}">
+            <div class="poster-wrap">
+              ${coverHtml}
+              ${isFav ? `<span class="poster-fav-dot">♥</span>` : ''}
+              ${ser.status ? `<span class="poster-status-badge">${escapeHtml(ser.status)}</span>` : ''}
+              <div class="poster-ep-count">${escapeHtml(pluralize(eps.length, 'episode'))}</div>
+            </div>
+            <p class="poster-title">${escapeHtml(ser.title)}</p>
+            ${ser.genre ? `<p class="poster-genre">${escapeHtml(ser.genre)}</p>` : ''}
+          </button>
+        `;
+      }
+
+      function renderEpisodeListRow(ep, options = {}) {
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const epThumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+        const isWatched = !!STATE.watched[ep.episode_id];
+        const isNew = isEpisodeNew(ep.date);
+        const isCurrent = !!options.isCurrent;
+        const isWatchLater = STATE.watchLater.includes(ep.episode_id);
+
+        return `
+          <div class="episode-row-card ${isCurrent ? 'active-playing' : ''}" ${isCurrent ? 'id="current-playing-row"' : ''}>
+            <button type="button" class="episode-row-main" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">
+              <div class="episode-row-thumb">
+                ${epThumb ? `<img src="${escapeHtml(epThumb)}" alt="${escapeHtml(ep.title)}" loading="lazy" decoding="async" />` : `<div class="thumb-placeholder">🎬</div>`}
+                ${isNew ? `<span class="badge-new">NEW</span>` : ''}
+                ${ep.duration ? `<span class="badge-duration">${escapeHtml(ep.duration)}</span>` : ''}
+                ${isWatched ? `<div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>` : ''}
+              </div>
+              <div class="episode-row-info">
+                <div class="episode-row-top">
+                  <span class="episode-part-label">${isCurrent ? '▶ NOW PLAYING • ' : ''}${escapeHtml(options.showSeriesName && ser ? ser.title : formatPartLabel(ep.part))}</span>
+                  ${isWatched && !isCurrent ? `<span class="watched-pill">${ICONS.check} Watched</span>` : ''}
+                </div>
+                <p class="episode-row-title">${escapeHtml(ep.title)}</p>
+                <p class="episode-row-meta">${escapeHtml(options.showSeriesName ? formatPartLabel(ep.part) : (ep.date || ''))}</p>
+              </div>
+            </button>
+            <button type="button" class="row-quick-btn ${isWatchLater ? 'saved' : ''}" data-action="toggle-watchlater" data-episode-id="${escapeHtml(ep.episode_id)}" aria-label="Watch Later">
+              ${ICONS.clock}
+            </button>
+          </div>
+        `;
+      }
+
+      function renderTopHeader() {
+        const lvl = computeLevel(STATE.profile.xp).level;
+        const unread = STATE.notifications.some(n => !n.read);
+        return `
+          <div class="top-bar">
+            <div class="brand">
+              <div class="brand-mark">${ICONS.play}</div>
+              <span class="brand-title">${escapeHtml(CONFIG.APP_NAME)}</span>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="xp-pill" data-action="nav" data-route="profile">Lvl ${lvl} • ${STATE.profile.xp} XP</button>
+              <button type="button" class="icon-btn" data-action="nav" data-route="mylist" aria-label="Library">${ICONS.bookmark}</button>
+              <button type="button" class="icon-btn" data-action="open-notifs" aria-label="Notifications">
+                ${ICONS.bell}
+                ${unread ? `<span class="notif-dot"></span>` : ''}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHomeView() {
+        if (STATE.loading) {
+          return `
+            <header class="top-header">${renderTopHeader()}</header>
+            <div style="padding:16px;">
+              <div class="skeleton" style="width:100%;height:320px;border-radius:18px;"></div>
+              <div class="skeleton" style="width:160px;height:20px;margin:22px 0 12px;"></div>
+              <div style="display:flex;gap:12px;overflow:hidden;">
+                <div class="skeleton" style="flex:0 0 220px;height:124px;"></div>
+                <div class="skeleton" style="flex:0 0 220px;height:124px;"></div>
+              </div>
+            </div>
+          `;
+        }
+        if (STATE.error) {
+          return `
+            <header class="top-header">${renderTopHeader()}</header>
+            <div class="state-box">
+              <div class="state-emoji">📡</div>
+              <h2 class="state-title">Connection Issue</h2>
+              <p class="state-desc">${escapeHtml(STATE.error)}</p>
+              <button type="button" class="btn-accent" data-action="retry-fetch">Retry</button>
+            </div>
+          `;
+        }
+
+        const activeCh = STATE.activeChannelFilter;
+        const activeGenre = STATE.activeGenreFilter;
+        const filteredSeries = STATE.series.filter(s => {
+          if (activeCh !== 'all' && s.channel_id !== activeCh) return false;
+          if (activeGenre !== 'all' && !s.genre.toLowerCase().split(',').map(g => g.trim()).includes(activeGenre.toLowerCase())) return false;
+          return true;
+        });
+
+        const filteredSeriesIds = new Set(filteredSeries.map(s => s.series_id));
+        const filteredEpisodes = STATE.episodes.filter(ep => filteredSeriesIds.has(ep.series_id));
+        const fullEpisodes = filteredEpisodes.filter(ep => !isShortVideo(ep));
+        const shortEpisodes = filteredEpisodes.filter(ep => isShortVideo(ep));
+        const latestEpisodes = [...(fullEpisodes.length > 0 ? fullEpisodes : filteredEpisodes)].reverse();
+        const heroItems = latestEpisodes.slice(0, CONFIG.HERO_MAX_ITEMS);
+
+        const genreSet = new Set();
+        STATE.series.forEach(s => { if (s.genre) s.genre.split(',').map(g => g.trim()).filter(Boolean).forEach(g => genreSet.add(g)); });
+        const allGenres = Array.from(genreSet);
+
+        const continueItems = STATE.history
+          .map(h => STATE.episodes.find(e => e.episode_id === h.episode_id))
+          .filter(ep => ep && (activeCh === 'all' || filteredSeriesIds.has(ep.series_id)));
+
+        const watchLaterItems = STATE.watchLater
+          .map(id => STATE.episodes.find(e => e.episode_id === id))
+          .filter(ep => ep && (activeCh === 'all' || filteredSeriesIds.has(ep.series_id)));
+
+        const heroHtml = heroItems.length > 0 ? `
+          <section class="hero-section" aria-label="Featured">
+            <div class="hero-track" id="hero-track">
+              ${heroItems.map((ep, idx) => {
+                const ser = STATE.seriesMap.get(ep.series_id);
+                const ch = ser ? STATE.channelMap.get(ser.channel_id) : null;
+                const thumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+                const coverObj = getSeriesCoverInfo(ser);
+                return `
+                  <article class="hero-slide">
+                    ${thumb ? `<img class="hero-bg" src="${escapeHtml(thumb)}" alt="${escapeHtml(ep.title)}" loading="${idx === 0 ? 'eager' : 'lazy'}" />` : `<div class="hero-fallback-bg">${escapeHtml(coverObj.value)}</div>`}
+                    <div class="hero-scrim"></div>
+                    <div class="hero-content">
+                      <div class="hero-eyebrow">${isEpisodeNew(ep.date) ? '🔥 NEW RELEASE' : '✨ FEATURED'} ${ep.part ? `• ${escapeHtml(formatPartLabel(ep.part))}` : ''}</div>
+                      <h1 class="hero-title">${escapeHtml(ser ? ser.title : ep.title)}</h1>
+                      <p class="hero-meta"><span>${escapeHtml(ep.title)}</span>${ch ? `<span>• ${escapeHtml(ch.name)}</span>` : ''}${ep.duration ? `<span>• ${escapeHtml(ep.duration)}</span>` : ''}</p>
+                      <div class="hero-actions">
+                        <button type="button" class="btn-primary-white" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">${ICONS.play} Play</button>
+                        ${ser ? `<button type="button" class="btn-glass" data-action="open-series" data-series-id="${escapeHtml(ser.series_id)}">${ICONS.info} Details</button>` : ''}
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+            ${heroItems.length > 1 ? `<div class="hero-dots">${heroItems.map((_, idx) => `<button type="button" class="hero-dot ${idx === STATE.heroIndex ? 'active' : ''}" data-action="hero-dot" data-index="${idx}"></button>`).join('')}</div>` : ''}
+          </section>
+        ` : '';
+
+        return `
+          <div class="view-container">
+            <header class="top-header">
+              ${renderTopHeader()}
+              <div class="chips-strip">
+                <button type="button" class="chip ${activeCh === 'all' ? 'active' : ''}" data-action="filter-channel" data-channel-id="all">All</button>
+                ${STATE.channels.map(ch => `<button type="button" class="chip ${activeCh === ch.channel_id ? 'active' : ''}" data-action="filter-channel" data-channel-id="${escapeHtml(ch.channel_id)}">${escapeHtml(ch.icon)} ${escapeHtml(ch.name)}</button>`).join('')}
+              </div>
+              ${allGenres.length > 0 ? `
+                <div class="chips-strip" style="padding-top:0;">
+                  <button type="button" class="chip ${activeGenre === 'all' ? 'active' : ''}" data-action="filter-genre" data-genre="all">All Genres</button>
+                  ${allGenres.map(g => `<button type="button" class="chip ${activeGenre.toLowerCase() === g.toLowerCase() ? 'active' : ''}" data-action="filter-genre" data-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('')}
+                </div>
+              ` : ''}
+            </header>
+
+            ${heroHtml}
+
+            <div class="hub-quick-grid">
+              <button type="button" class="hub-tile" data-action="nav" data-route="league">
+                <span class="hub-tile-icon">🏆</span>
+                <span>Art League</span>
+              </button>
+              <button type="button" class="hub-tile" data-action="nav" data-route="spin">
+                <span class="hub-tile-icon">🎡</span>
+                <span>Spin &amp; Win</span>
+              </button>
+              <button type="button" class="hub-tile" data-action="open-submit-modal">
+                <span class="hub-tile-icon">➕</span>
+                <span>Submit Video</span>
+              </button>
+              <button type="button" class="hub-tile" data-action="nav" data-route="support">
+                <span class="hub-tile-icon">⭐</span>
+                <span>Channels</span>
+              </button>
+            </div>
+
+            ${continueItems.length > 0 ? `
+              <section class="rail-section"><div class="rail-header"><h2 class="rail-title">Continue Watching</h2></div>
+              <div class="rail-scroll">${continueItems.map(ep => renderEpisodeCard(ep, { showProgress: true })).join('')}</div></section>
+            ` : ''}
+
+            ${watchLaterItems.length > 0 ? `
+              <section class="rail-section"><div class="rail-header"><h2 class="rail-title">Watch Later <span class="rail-badge-count">${watchLaterItems.length}</span></h2><button type="button" class="rail-link" data-action="open-library-tab" data-tab="watchlater">All &rsaquo;</button></div>
+              <div class="rail-scroll">${watchLaterItems.slice(0, 12).map(ep => renderEpisodeCard(ep)).join('')}</div></section>
+            ` : ''}
+
+            ${latestEpisodes.length > 0 ? `
+              <section class="rail-section"><div class="rail-header"><h2 class="rail-title">New &amp; Trending Episodes</h2></div>
+              <div class="rail-scroll">${latestEpisodes.slice(0, 16).map(ep => renderEpisodeCard(ep)).join('')}</div></section>
+            ` : ''}
+
+            ${shortEpisodes.length > 0 ? `
+              <section class="rail-section"><div class="rail-header"><h2 class="rail-title">⚡ Quick Shorts &amp; Teasers</h2></div>
+              <div class="rail-scroll">${[...shortEpisodes].reverse().slice(0, 14).map(renderShortCard).join('')}</div></section>
+            ` : ''}
+
+            ${(activeCh === 'all' ? STATE.channels : STATE.channels.filter(c => c.channel_id === activeCh)).map(ch => {
+              const chSeries = filteredSeries.filter(s => s.channel_id === ch.channel_id);
+              if (chSeries.length === 0) return '';
+              return `
+                <section class="rail-section">
+                  <div class="rail-header">
+                    <h2 class="rail-title"><span>${escapeHtml(ch.icon)}</span><span>${escapeHtml(ch.name)}</span><span class="rail-badge-count">${chSeries.length}</span></h2>
+                    ${ch.telegram_link ? `<button type="button" class="rail-link" data-action="open-external" data-url="${escapeHtml(ch.telegram_link)}">Channel &rsaquo;</button>` : ''}
+                  </div>
+                  <div class="rail-scroll">${chSeries.map(renderPosterCard).join('')}</div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderCommunityView() {
+        const tab = STATE.communityTab;
+        let contentHtml = '';
+
+        if (tab === 'polls') {
+          contentHtml = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2 class="rail-title">Live Community Polls</h2>
+              <button type="button" class="xp-pill" data-action="toggle-new-poll">+ Create Poll</button>
+            </div>
+            ${STATE.polls.map(poll => {
+              const totalVotes = poll.options.reduce((sum, o) => sum + (o.votes || 0), 0);
+              const hoursLeft = Math.max(1, Math.round((poll.endsAt - Date.now()) / 3600000));
+              return `
+                <div class="card-surface">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <span class="aria-ai-tag">${poll.isAdmin ? 'Official Poll' : 'Community Poll'}</span>
+                    <span style="font-size:0.72rem;color:var(--text-muted);">⏳ ${hoursLeft}h left • ${totalVotes} votes</span>
+                  </div>
+                  <h3 style="margin:0 0 8px;font-size:1rem;">${escapeHtml(poll.question)}</h3>
+                  ${poll.options.map(opt => {
+                    const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
+                    const voted = poll.userVotes.includes(opt.id);
+                    return `
+                      <button type="button" class="poll-option ${voted ? 'voted' : ''}" data-action="vote-poll" data-poll-id="${escapeHtml(poll.id)}" data-option-id="${escapeHtml(opt.id)}">
+                        <div class="poll-bar-fill" style="width:${pct}%"></div>
+                        <span>${voted ? '✓ ' : ''}${escapeHtml(opt.text)}</span>
+                        <span>${pct}% (${opt.votes})</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }).join('')}
+          `;
+        } else if (tab === 'discuss') {
+          const visibleComments = STATE.comments.filter(c => !STATE.blockedUsers.includes(c.author));
+          contentHtml = `
+            <div class="card-surface">
+              <form id="global-comment-form">
+                <label class="filter-label" for="comment-input">Join Live Discussion (+25 XP)</label>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                  <input id="comment-input" class="form-input" type="text" placeholder="Discuss latest episodes, theories, or characters..." required />
+                  <button type="submit" class="btn-accent">Post</button>
+                </div>
+              </form>
+            </div>
+
+            ${visibleComments.map(c => `
+              <div class="comment-item ${c.pinned ? 'pinned' : ''}">
+                <div class="comment-header">
+                  <span class="comment-author">
+                    ${c.pinned ? '📌 ' : ''}${escapeHtml(c.author)}
+                    <span class="aria-ai-tag">${escapeHtml(c.badge || 'Member')}</span>
+                  </span>
+                  <span style="font-size:0.68rem;color:var(--text-muted);">${escapeHtml(c.timestamp)}</span>
+                </div>
+                <p class="comment-body">${escapeHtml(c.text)}</p>
+                <div class="comment-actions">
+                  <button type="button" class="mini-action-btn" data-action="like-comment" data-comment-id="${escapeHtml(c.id)}">
+                    ${c.likedByMe ? '❤️' : '🤍'} ${c.likes}
+                  </button>
+                  <button type="button" class="mini-action-btn" data-action="start-reply" data-comment-id="${escapeHtml(c.id)}">💬 Reply</button>
+                  <button type="button" class="mini-action-btn" data-action="report-comment" data-comment-id="${escapeHtml(c.id)}">🚩 Report</button>
+                  <button type="button" class="mini-action-btn" data-action="block-user" data-author="${escapeHtml(c.author)}">🚫 Block</button>
+                </div>
+
+                ${STATE.replyToCommentId === c.id ? `
+                  <form class="reply-form" data-parent-id="${escapeHtml(c.id)}" style="display:flex;gap:6px;margin-top:8px;">
+                    <input class="form-input" style="min-height:36px;font-size:0.8rem;" type="text" placeholder="Write a reply..." required />
+                    <button type="submit" class="btn-accent" style="min-height:36px;padding:0 12px;font-size:0.78rem;">Send</button>
+                  </form>
+                ` : ''}
+
+                ${(c.replies && c.replies.length > 0) ? `
+                  <div class="reply-thread">
+                    ${c.replies.map(r => `
+                      <div style="margin-bottom:6px;">
+                        <div style="font-size:0.72rem;font-weight:700;">${escapeHtml(r.author)} <span style="color:var(--text-muted);font-weight:400;">• ${escapeHtml(r.timestamp)}</span></div>
+                        <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(r.text)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          `;
+        } else {
+          contentHtml = `
+            <div class="card-surface">
+              <h3 style="margin:0 0 10px;font-size:1rem;">Suggestion &amp; Feedback Center</h3>
+              <form id="feedback-form">
+                <div class="form-group">
+                  <select id="fb-type" class="filter-select">
+                    <option value="Suggestion">💡 Novel / Episode Suggestion</option>
+                    <option value="Feature Request">🚀 New Feature Request</option>
+                    <option value="Bug Report">🐞 Bug Report</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <input id="fb-title" class="form-input" type="text" placeholder="Short summary..." required />
+                </div>
+                <div class="form-group">
+                  <input id="fb-desc" class="form-input" type="text" placeholder="Details (optional)..." />
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <label style="font-size:0.78rem;color:var(--text-secondary);display:flex;align-items:center;gap:6px;">
+                    <input id="fb-anon" type="checkbox" /> Post anonymously
+                  </label>
+                  <button type="submit" class="btn-accent">Submit Feedback</button>
+                </div>
+              </form>
+            </div>
+
+            ${STATE.feedbackList.map(fb => `
+              <div class="card-surface">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span class="aria-ai-tag">${escapeHtml(fb.type)}</span>
+                  <span class="watched-pill">${escapeHtml(fb.status)}</span>
+                </div>
+                <h4 style="margin:0 0 4px;font-size:0.95rem;">${escapeHtml(fb.title)}</h4>
+                ${fb.desc ? `<p style="margin:0 0 8px;font-size:0.8rem;color:var(--text-muted);">${escapeHtml(fb.desc)}</p>` : ''}
+                ${fb.adminReply ? `<div style="padding:8px 10px;border-radius:8px;background:var(--accent-soft);font-size:0.76rem;color:var(--accent-text);margin-bottom:8px;"><strong>Admin:</strong> ${escapeHtml(fb.adminReply)}</div>` : ''}
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:0.72rem;color:var(--text-muted);">By ${escapeHtml(fb.author)}</span>
+                  <button type="button" class="sort-btn" data-action="upvote-feedback" data-fb-id="${escapeHtml(fb.id)}">
+                    ▲ Upvote (${fb.upvotes})
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          `;
+        }
+
+        return `
+          <div class="view-container">
+            <header class="top-header">
+              ${renderTopHeader()}
+              <div class="chips-strip">
+                <button type="button" class="chip ${tab === 'polls' ? 'active' : ''}" data-action="switch-community-tab" data-tab="polls">📊 Polls (${STATE.polls.length})</button>
+                <button type="button" class="chip ${tab === 'discuss' ? 'active' : ''}" data-action="switch-community-tab" data-tab="discuss">💬 Live Chat (${STATE.comments.length})</button>
+                <button type="button" class="chip ${tab === 'feedback' ? 'active' : ''}" data-action="switch-community-tab" data-tab="feedback">💡 Feedback (${STATE.feedbackList.length})</button>
+              </div>
+            </header>
+            <div class="community-box">${contentHtml}</div>
+          </div>
+        `;
+      }
+
+      function renderAriaView() {
+        return `
+          <div class="view-container">
+            <header class="top-header">${renderTopHeader()}</header>
+
+            <div class="aria-header-card">
+              <div class="aria-avatar" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                  <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/>
+                  <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>
+              </div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong style="font-size:1.1rem;">ARIA</strong>
+                  <span class="aria-ai-tag">AI Assistant</span>
+                </div>
+                <p style="margin:2px 0 0;font-size:0.78rem;color:var(--text-secondary);">
+                  Official Art Series AI • Story Recommendations, Trivia Quizzes &amp; Discovery Guide
+                </p>
+              </div>
+            </div>
+
+            <div class="chips-strip" style="padding-top:12px;">
+              <button type="button" class="chip" data-action="aria-prompt" data-prompt="Recommend dark fantasy novels">🔥 Dark Fantasy Picks</button>
+              <button type="button" class="chip" data-action="aria-prompt" data-prompt="Start a trivia quiz">🎯 Story Trivia Quiz</button>
+              <button type="button" class="chip" data-action="aria-prompt" data-prompt="Recommend cultivation series">⚔️ Cultivation Series</button>
+              <button type="button" class="chip" data-action="aria-prompt" data-prompt="How do XP, Spin & Art League work?">🏆 How XP &amp; Stars Work</button>
+            </div>
+
+            ${STATE.ariaQuiz ? `
+              <div style="padding:0 var(--space-lg);">
+                <div class="card-surface" style="border-color:var(--accent-text);">
+                  <div class="aria-ai-tag" style="margin-bottom:6px;">ARIA Interactive Quiz (+30 XP)</div>
+                  <p style="margin:0 0 10px;font-weight:700;font-size:0.95rem;">${escapeHtml(STATE.ariaQuiz.question)}</p>
+                  ${STATE.ariaQuiz.options.map(opt => `
+                    <button type="button" class="poll-option" data-action="answer-aria-quiz" data-answer="${escapeHtml(opt)}">
+                      <span>${escapeHtml(opt)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="chat-feed">
+              ${STATE.ariaMessages.map(m => `
+                <div class="chat-bubble ${m.role}">
+                  <div>${escapeHtml(m.text)}</div>
+                  ${(m.recs && m.recs.length > 0) ? m.recs.map(ser => `
+                    <div class="aria-rec-card">
+                      <div style="min-width:0;">
+                        <div style="font-weight:700;font-size:0.84rem;color:#fff;">${escapeHtml(ser.title)}</div>
+                        <div style="font-size:0.7rem;color:var(--text-muted);">${escapeHtml(ser.genre || 'Story Series')}</div>
+                      </div>
+                      <button type="button" class="btn-primary-white" style="min-height:34px;padding:0 12px;font-size:0.75rem;" data-action="open-series" data-series-id="${escapeHtml(ser.series_id)}">Open</button>
+                    </div>
+                  `).join('') : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="padding:0 var(--space-lg) 16px;">
+              <form id="aria-chat-form" style="display:flex;gap:8px;">
+                <input id="aria-input" class="form-input" type="text" placeholder="Ask ARIA about any anime, manhwa, or novel..." required />
+                <button type="submit" class="btn-accent">Ask</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderArtLeagueView() {
+        const tab = STATE.leagueTab;
+        const period = STATE.leaguePeriod;
+
+        const supporters = [
+          { rank: 1, name: 'RRT_Patron', metric: '1,250 Verified Stars', badge: 'Star Sovereign' },
+          { rank: 2, name: 'Kahn_Vanguard', metric: '800 Verified Stars', badge: 'Cosmic Supporter' },
+          { rank: 3, name: 'ShadowMonarch', metric: '500 Verified Stars', badge: 'Early Patron' },
+          { rank: 4, name: STATE.profile.username, metric: `${STATE.profile.verifiedStars} Verified Stars`, badge: 'Member' }
+        ];
+
+        const contributors = [
+          { rank: 1, name: 'JiangChen_Dao', metric: period === 'monthly' ? '2,450 XP' : '14,800 XP', badge: 'Grand Elder' },
+          { rank: 2, name: 'MoonOutlaw', metric: period === 'monthly' ? '1,920 XP' : '11,200 XP', badge: 'SSS Hunter' },
+          { rank: 3, name: 'LithVerhen', metric: period === 'monthly' ? '1,640 XP' : '9,450 XP', badge: 'Supreme Magus' },
+          { rank: 4, name: STATE.profile.username, metric: `${STATE.profile.xp} XP`, badge: `Level ${computeLevel(STATE.profile.xp).level}` }
+        ];
+
+        const submitters = [
+          { rank: 1, name: 'Creator_PDS', metric: `${STATE.episodes.length} Verified Episodes`, badge: 'Archivist' },
+          { rank: 2, name: STATE.profile.username, metric: `${STATE.submissions.length} Submissions`, badge: 'Scout' }
+        ];
+
+        const rows = tab === 'supporters' ? supporters : (tab === 'submitters' ? submitters : contributors);
+
+        return `
+          <div class="view-container">
+            <header class="top-header">
+              <div class="top-bar">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="icon-btn" data-action="go-back" aria-label="Back">${ICONS.back}</button>
+                  <h1 class="rail-title">🏆 Art League</h1>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="chip ${period === 'monthly' ? 'active' : ''}" data-action="set-league-period" data-period="monthly">Monthly</button>
+                  <button type="button" class="chip ${period === 'lifetime' ? 'active' : ''}" data-action="set-league-period" data-period="lifetime">Lifetime</button>
+                </div>
+              </div>
+              <div class="chips-strip">
+                <button type="button" class="chip ${tab === 'supporters' ? 'active' : ''}" data-action="set-league-tab" data-tab="supporters">⭐ Top Supporters (Stars)</button>
+                <button type="button" class="chip ${tab === 'contributors' ? 'active' : ''}" data-action="set-league-tab" data-tab="contributors">⚡ Top Contributors (XP)</button>
+                <button type="button" class="chip ${tab === 'submitters' ? 'active' : ''}" data-action="set-league-tab" data-tab="submitters">📤 Top Submitters</button>
+              </div>
+            </header>
+
+            <div class="community-box">
+              <div class="card-surface" style="padding:12px 14px;font-size:0.76rem;color:var(--text-secondary);">
+                🔒 <strong>Verified Ledger Policy:</strong> Telegram Stars, channel gifts, and free community XP are tracked in strictly separate ledgers and are never merged into unverified balances.
+              </div>
+
+              ${rows.map(r => `
+                <div class="league-row">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <strong style="width:24px;color:${r.rank === 1 ? 'var(--badge-gold)' : 'var(--text-muted)'};">#${r.rank}</strong>
+                    <div class="avatar-circle" style="width:38px;height:38px;font-size:0.9rem;">${escapeHtml(r.name[0])}</div>
+                    <div>
+                      <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(r.name)}</div>
+                      <span class="aria-ai-tag">${escapeHtml(r.badge)}</span>
+                    </div>
+                  </div>
+                  <strong style="font-size:0.84rem;color:var(--accent-text);">${escapeHtml(r.metric)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSpinView() {
+        const now = Date.now();
+        const remainingMs = Math.max(0, CONFIG.SPIN_COOLDOWN_MS - (now - (STATE.spinState.lastSpinAt || 0)));
+        const canSpin = remainingMs === 0 && !STATE.spinState.spinning;
+        const hrsLeft = Math.ceil(remainingMs / 3600000);
+
+        return `
+          <div class="view-container">
+            <header class="top-header">
+              <div class="top-bar">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="icon-btn" data-action="go-back" aria-label="Back">${ICONS.back}</button>
+                  <h1 class="rail-title">🎡 Daily Spin &amp; Win</h1>
+                </div>
+                <span class="aria-ai-tag">100% Free</span>
+              </div>
+            </header>
+
+            <div class="community-box" style="text-align:center;">
+              <p style="margin:0 auto;font-size:0.84rem;color:var(--text-secondary);max-width:36ch;">
+                Spin once every 24 hours for free community XP, profile badges, and exclusive dark themes!
+              </p>
+
+              <div class="wheel-stage">
+                <div class="wheel-pointer"></div>
+                <div class="wheel-disc" style="transform:rotate(${STATE.spinState.rotation || 0}deg);"></div>
+                <div class="wheel-center-cap">ART</div>
+              </div>
+
+              <button type="button" class="btn-accent ${canSpin ? '' : 'btn-disabled'}" style="width:100%;max-width:300px;" data-action="spin-wheel" ${canSpin ? '' : 'disabled'}>
+                ${STATE.spinState.spinning ? 'Spinning...' : (canSpin ? '🎡 Spin Free Daily Wheel' : `Next Free Spin in ~${hrsLeft}h`)}
+              </button>
+
+              <div class="wheel-legend">
+                ${CONFIG.WHEEL_SEGMENTS.map(seg => `
+                  <div class="wheel-legend-item">
+                    <span class="legend-dot" style="background:${seg.color};"></span>
+                    <span>${escapeHtml(seg.label)}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${STATE.spinState.history.length > 0 ? `
+                <div class="card-surface" style="margin-top:18px;text-align:left;">
+                  <h3 style="margin:0 0 8px;font-size:0.95rem;">Your Reward History</h3>
+                  ${STATE.spinState.history.map(h => `
+                    <div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:6px 0;border-bottom:1px solid var(--border-subtle);">
+                      <span>🎁 ${escapeHtml(h.label)}</span>
+                      <span style="color:var(--text-muted);">${escapeHtml(h.date)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProfileView() {
+        const p = STATE.profile;
+        const lvlInfo = computeLevel(p.xp);
+        const watchedCount = Object.keys(STATE.watched).length;
+
+        return `
+          <div class="view-container">
+            <header class="top-header">${renderTopHeader()}</header>
+            <div class="community-box">
+              <div class="card-surface">
+                <div style="display:flex;align-items:center;gap:14px;">
+                  <div class="avatar-circle" style="width:60px;height:60px;font-size:1.4rem;">${escapeHtml(p.avatarLetter)}</div>
+                  <div style="flex:1;min-width:0;">
+                    <h2 style="margin:0;font-size:1.15rem;">${escapeHtml(p.username)}</h2>
+                    <div style="font-size:0.78rem;color:var(--accent-text);font-weight:600;">${escapeHtml(p.handle)} • Joined ${escapeHtml(p.joinDate)}</div>
+                    <p style="margin:4px 0 0;font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(p.bio)}</p>
+                  </div>
+                </div>
+
+                <div style="margin-top:14px;">
+                  <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;margin-bottom:4px;">
+                    <span>Level ${lvlInfo.level}</span>
+                    <span>${lvlInfo.currentLevelXp} / ${lvlInfo.nextLevelXp} XP</span>
+                  </div>
+                  <div style="height:8px;border-radius:99px;background:var(--bg-card);overflow:hidden;">
+                    <div style="height:100%;width:${lvlInfo.pct}%;background:var(--accent-gradient);"></div>
+                  </div>
+                </div>
+
+                <div class="stat-grid-3">
+                  <div class="stat-tile"><div class="stat-val">${watchedCount}</div><div class="stat-lbl">Watched</div></div>
+                  <div class="stat-tile"><div class="stat-val">${STATE.myList.length}</div><div class="stat-lbl">Saved</div></div>
+                  <div class="stat-tile"><div class="stat-val">${p.verifiedStars}</div><div class="stat-lbl">Verified Stars</div></div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                  ${p.badges.map(b => `<span class="badge-chip">🏅 ${escapeHtml(b)}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="card-surface">
+                <h3 style="margin:0 0 10px;font-size:0.95rem;">🎨 Profile &amp; App Theme</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  ${[
+                    { id: 'default', label: 'Indigo Night' },
+                    { id: 'crimson-eclipse', label: 'Crimson Eclipse' },
+                    { id: 'cyber-emerald', label: 'Cyber Emerald' },
+                    { id: 'royal-amber', label: 'Royal Amber' }
+                  ].map(t => `
+                    <button type="button" class="chip ${p.activeTheme === t.id ? 'active' : ''}" data-action="set-theme" data-theme-id="${t.id}">
+                      ${t.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <button type="button" class="btn-glass" data-action="nav" data-route="league">🏆 Art League</button>
+                <button type="button" class="btn-glass" data-action="nav" data-route="spin">🎡 Spin &amp; Win</button>
+                <button type="button" class="btn-glass" data-action="nav" data-route="mylist">🔖 My Library</button>
+                <button type="button" class="btn-glass" data-action="nav" data-route="admin">🛡️ Admin Panel</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminView() {
+        const tab = STATE.adminTab;
+        return `
+          <div class="view-container">
+            <header class="top-header">
+              <div class="top-bar">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="icon-btn" data-action="go-back" aria-label="Back">${ICONS.back}</button>
+                  <h1 class="rail-title">🛡️ Admin Dashboard</h1>
+                </div>
+                <span class="watched-pill">System Healthy</span>
+              </div>
+              <div class="chips-strip">
+                <button type="button" class="chip ${tab === 'overview' ? 'active' : ''}" data-action="set-admin-tab" data-tab="overview">Analytics</button>
+                <button type="button" class="chip ${tab === 'moderation' ? 'active' : ''}" data-action="set-admin-tab" data-tab="moderation">Moderation (${STATE.comments.length})</button>
+                <button type="button" class="chip ${tab === 'feedback' ? 'active' : ''}" data-action="set-admin-tab" data-tab="feedback">Feedback (${STATE.feedbackList.length})</button>
+              </div>
+            </header>
+
+            <div class="community-box">
+              ${tab === 'overview' ? `
+                <div class="stat-grid-3">
+                  <div class="stat-tile"><div class="stat-val">${STATE.series.length}</div><div class="stat-lbl">Total Series</div></div>
+                  <div class="stat-tile"><div class="stat-val">${STATE.episodes.length}</div><div class="stat-lbl">Total Episodes</div></div>
+                  <div class="stat-tile"><div class="stat-val">${STATE.submissions.length}</div><div class="stat-lbl">Submissions</div></div>
+                </div>
+                <div class="card-surface">
+                  <h3 style="margin:0 0 8px;font-size:0.95rem;">Catalog &amp; API Health</h3>
+                  <p style="margin:0;font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">
+                    • Google Apps Script Catalog API: <strong>Connected</strong><br/>
+                    • Active Channels: <strong>${STATE.channels.map(c => escapeHtml(c.name)).join(', ')}</strong><br/>
+                    • Supabase Cloud Sync: <strong>Configured</strong>
+                  </p>
+                </div>
+              ` : tab === 'moderation' ? `
+                ${STATE.comments.map(c => `
+                  <div class="card-surface">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                      <strong>${escapeHtml(c.author)}</strong>
+                      <span style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(c.timestamp)}</span>
+                    </div>
+                    <p style="margin:0 0 10px;font-size:0.84rem;">${escapeHtml(c.text)}</p>
+                    <div style="display:flex;gap:8px;">
+                      <button type="button" class="sort-btn" data-action="admin-pin-comment" data-comment-id="${escapeHtml(c.id)}">${c.pinned ? 'Unpin' : '📌 Pin'}</button>
+                      <button type="button" class="sort-btn" style="color:#fda4af;" data-action="admin-delete-comment" data-comment-id="${escapeHtml(c.id)}">🗑️ Delete</button>
+                    </div>
+                  </div>
+                `).join('')}
+              ` : `
+                ${STATE.feedbackList.map(fb => `
+                  <div class="card-surface">
+                    <div style="font-weight:700;margin-bottom:4px;">${escapeHtml(fb.title)}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">Current Status: <strong>${escapeHtml(fb.status)}</strong></div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${['Pending', 'Under Review', 'Planned', 'Implemented', 'Rejected'].map(st => `
+                        <button type="button" class="chip ${fb.status === st ? 'active' : ''}" data-action="admin-fb-status" data-fb-id="${escapeHtml(fb.id)}" data-status="${st}">
+                          ${st}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSeriesView() {
+        const ser = STATE.seriesMap.get(STATE.route.params.seriesId);
+        if (!ser) return `<div class="state-box" style="padding-top:80px;"><h2 class="state-title">Series Not Found</h2><button type="button" class="btn-accent" data-action="nav" data-route="home">Back Home</button></div>`;
+        const ch = STATE.channelMap.get(ser.channel_id);
+        const cover = getSeriesCoverInfo(ser);
+        const rawEpisodes = STATE.episodesBySeries.get(ser.series_id) || [];
+        const sortedEpisodes = STATE.seriesSort === 'newest' ? [...rawEpisodes].reverse() : [...rawEpisodes];
+        const histEntry = STATE.history.find(h => h.series_id === ser.series_id);
+        const resumeEp = histEntry ? rawEpisodes.find(e => e.episode_id === histEntry.episode_id) : null;
+        const primaryEp = resumeEp || rawEpisodes[0] || null;
+        const isSaved = STATE.myList.includes(ser.series_id);
+        const isFav = STATE.favourites.includes(ser.series_id);
+        const related = getRelatedSeries(ser, 8);
+        const posterInner = cover.type === 'image' ? `<img src="${escapeHtml(cover.value)}" alt="${escapeHtml(ser.title)}" />` : `<div class="poster-emoji-cover"><span class="poster-emoji-icon">${escapeHtml(cover.value)}</span></div>`;
+
+        return `
+          <div class="view-container">
+            <section class="series-hero">
+              ${cover.type === 'image' ? `<img class="series-backdrop" src="${escapeHtml(cover.value)}" alt="" />` : ''}
+              <div class="series-hero-scrim"></div>
+              <div style="position:absolute;top:calc(var(--safe-top) + 8px);left:12px;z-index:5;">
+                <button type="button" class="icon-btn" style="background:rgba(0,0,0,0.55);" data-action="go-back">${ICONS.back}</button>
+              </div>
+              <div class="series-header-body">
+                <div class="series-poster-mini">${posterInner}</div>
+                <div class="series-info">
+                  ${ch ? `<div class="series-channel-tag">${escapeHtml(ch.icon)} ${escapeHtml(ch.name)}</div>` : ''}
+                  <h1 class="series-title">${escapeHtml(ser.title)}</h1>
+                  <div class="series-meta-row"><span>${escapeHtml(pluralize(rawEpisodes.length, 'episode'))}</span>${ser.status ? `<span>• ${escapeHtml(ser.status)}</span>` : ''}${ser.genre ? `<span>• ${escapeHtml(ser.genre)}</span>` : ''}</div>
+                </div>
+              </div>
+            </section>
+            <div class="series-actions-bar">
+              ${primaryEp ? `<button type="button" class="btn-primary-white" data-action="play-episode" data-episode-id="${escapeHtml(primaryEp.episode_id)}">${ICONS.play} ${resumeEp ? `Resume ${formatPartLabel(resumeEp.part)}` : 'Play Part 1'}</button>` : `<button type="button" class="btn-glass btn-disabled" disabled>No Episodes</button>`}
+              <button type="button" class="btn-glass" data-action="toggle-mylist" data-series-id="${escapeHtml(ser.series_id)}">${isSaved ? ICONS.bookmarkFilled : ICONS.bookmark}<span>${isSaved ? 'Saved' : 'My List'}</span></button>
+              <button type="button" class="btn-glass ${isFav ? 'btn-fav-active' : ''}" style="padding:0 14px;" data-action="toggle-favourite" data-series-id="${escapeHtml(ser.series_id)}">${isFav ? ICONS.heartFilled : ICONS.heart}</button>
+              <button type="button" class="btn-glass" style="padding:0 14px;" data-action="share-series" data-series-id="${escapeHtml(ser.series_id)}">${ICONS.share}</button>
+            </div>
+            ${ser.intro ? `<div class="series-intro-box"><p class="series-intro-text ${STATE.introExpanded ? '' : 'clamped'}">${escapeHtml(ser.intro)}</p>${ser.intro.length > 130 ? `<button type="button" class="text-toggle-btn" data-action="toggle-intro">${STATE.introExpanded ? 'Show less' : 'Read more'}</button>` : ''}</div>` : ''}
+            <div class="episodes-toolbar"><h2 class="rail-title">Episodes (${rawEpisodes.length})</h2>${rawEpisodes.length > 1 ? `<button type="button" class="sort-btn" data-action="toggle-sort">${ICONS.sort}<span>${STATE.seriesSort === 'oldest' ? 'Part 1 First' : 'Newest First'}</span></button>` : ''}</div>
+            <div class="episode-list">${sortedEpisodes.map(ep => renderEpisodeListRow(ep)).join('')}</div>
+            ${related.length > 0 ? `<section class="rail-section"><div class="rail-header"><h2 class="rail-title">More Like This</h2></div><div class="rail-scroll">${related.map(renderPosterCard).join('')}</div></section>` : ''}
+          </div>
+        `;
+      }
+
+      function renderPlayerView() {
+        const ep = STATE.episodes.find(e => e.episode_id === STATE.route.params.episodeId);
+        if (!ep) return `<div class="state-box" style="padding-top:80px;"><h2 class="state-title">Episode Not Found</h2><button type="button" class="btn-accent" data-action="nav" data-route="home">Back Home</button></div>`;
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const ch = ser ? STATE.channelMap.get(ser.channel_id) : null;
+        const seriesEpisodes = STATE.episodesBySeries.get(ep.series_id) || [ep];
+        const currentIndex = seriesEpisodes.findIndex(e => e.episode_id === ep.episode_id);
+        const prevEp = currentIndex > 0 ? seriesEpisodes[currentIndex - 1] : null;
+        const nextEp = (currentIndex >= 0 && currentIndex < seriesEpisodes.length - 1) ? seriesEpisodes[currentIndex + 1] : null;
+        const videoId = extractYouTubeId(ep.youtube_url);
+        const embedUrl = videoId ? `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0&modestbranding=1` : '';
+        const fallbackYtUrl = cleanStr(ep.youtube_url) || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
+        const isWatchLater = STATE.watchLater.includes(ep.episode_id);
+
+        return `
+          <div class="view-container">
+            <div class="player-sticky-wrap">
+              <div class="player-aspect-box">
+                ${(embedUrl && !STATE.youtubeEmbedFailed) ? `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` : `<div class="player-error-box"><div style="font-size:2.2rem;">📺</div><strong>${videoId ? 'Video Unavailable In-App' : 'External Video Link'}</strong>${fallbackYtUrl ? `<button type="button" class="btn-primary-white" data-action="open-external" data-url="${escapeHtml(fallbackYtUrl)}">${ICONS.external} Open Video</button>` : ''}</div>`}
+              </div>
+            </div>
+            <div class="player-details">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                ${ser ? `<button type="button" class="player-series-link" data-action="open-series" data-series-id="${escapeHtml(ser.series_id)}">&lsaquo; ${escapeHtml(ser.title)}</button>` : '<span></span>'}
+                <button type="button" class="sort-btn" data-action="go-back">Close</button>
+              </div>
+              <h1 class="player-ep-title">${escapeHtml(ep.title)}</h1>
+              <div class="player-meta">${escapeHtml(formatPartLabel(ep.part))}${ch ? ` • ${escapeHtml(ch.name)}` : ''}${ep.duration ? ` • ${escapeHtml(ep.duration)}` : ''}</div>
+              <div class="player-controls-row">
+                <button type="button" class="btn-glass ${prevEp ? '' : 'btn-disabled'}" ${prevEp ? `data-action="play-episode" data-episode-id="${escapeHtml(prevEp.episode_id)}"` : 'disabled'}>&lsaquo; Previous</button>
+                <button type="button" class="btn-primary-white ${nextEp ? '' : 'btn-disabled'}" ${nextEp ? `data-action="play-episode" data-episode-id="${escapeHtml(nextEp.episode_id)}"` : 'disabled'}>Next Episode &rsaquo;</button>
+              </div>
+              <div class="player-secondary-row">
+                <button type="button" class="btn-glass" data-action="toggle-watchlater" data-episode-id="${escapeHtml(ep.episode_id)}">${ICONS.clock} ${isWatchLater ? 'Saved' : 'Watch Later'}</button>
+                ${fallbackYtUrl ? `<button type="button" class="btn-glass" data-action="open-external" data-url="${escapeHtml(fallbackYtUrl)}">${ICONS.external} External</button>` : ''}
+                ${ser ? `<button type="button" class="btn-glass" data-action="share-series" data-series-id="${escapeHtml(ser.series_id)}">${ICONS.share} Share</button>` : ''}
+              </div>
+            </div>
+            <div class="episodes-toolbar"><h2 class="rail-title">Up Next in Series (${seriesEpisodes.length})</h2></div>
+            <div class="episode-list">${seriesEpisodes.map(item => renderEpisodeListRow(item, { isCurrent: item.episode_id === ep.episode_id })).join('')}</div>
+          </div>
+        `;
+      }
+
+      function renderSearchView() {
+        const q = cleanStr(STATE.searchQuery).toLowerCase();
+        const hasActiveFilters = STATE.searchChannel !== 'all' || STATE.searchGenre !== 'all' || STATE.searchStatus !== 'all' || STATE.searchDuration !== 'all';
+        const genreSet = new Set();
+        STATE.series.forEach(s => { if (s.genre) s.genre.split(',').map(g => g.trim()).filter(Boolean).forEach(g => genreSet.add(g)); });
+        const allGenres = Array.from(genreSet);
+
+        const matchedSeries = STATE.series.filter(s => {
+          if (STATE.searchChannel !== 'all' && s.channel_id !== STATE.searchChannel) return false;
+          if (STATE.searchGenre !== 'all' && !s.genre.toLowerCase().split(',').map(g => g.trim()).includes(STATE.searchGenre.toLowerCase())) return false;
+          if (!q) return true;
+          return s.title.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q) || s.intro.toLowerCase().includes(q);
+        });
+
+        const matchedEpisodes = STATE.episodes.filter(ep => {
+          const ser = STATE.seriesMap.get(ep.series_id);
+          if (STATE.searchChannel !== 'all' && (!ser || ser.channel_id !== STATE.searchChannel)) return false;
+          if (STATE.searchGenre !== 'all' && (!ser || !ser.genre.toLowerCase().split(',').map(g => g.trim()).includes(STATE.searchGenre.toLowerCase()))) return false;
+          if (STATE.searchDuration !== 'all') {
+            const mins = parseDurationMinutes(ep.duration);
+            if (STATE.searchDuration === 'short' && !(mins > 0 && mins < 60)) return false;
+            if (STATE.searchDuration === 'medium' && !(mins >= 60 && mins <= 300)) return false;
+            if (STATE.searchDuration === 'mega' && !(mins > 300)) return false;
+          }
+          if (!q) return true;
+          return ep.title.toLowerCase().includes(q) || ep.part.toLowerCase().includes(q) || (ser && ser.title.toLowerCase().includes(q));
+        });
+
+        return `
+          <div class="view-container">
+            <div class="search-sticky">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <div class="search-input-wrap" style="flex:1;">
+                  <span style="color:var(--text-muted);display:flex;">${ICONS.search}</span>
+                  <input id="search-input-field" class="search-input" type="search" placeholder="Search series, episodes, genres..." value="${escapeHtml(STATE.searchQuery)}" />
+                  ${STATE.searchQuery ? `<button type="button" class="icon-btn" style="width:36px;height:36px;" data-action="clear-search">${ICONS.close}</button>` : ''}
+                </div>
+                <button type="button" class="btn-glass" style="padding:0 14px;" data-action="toggle-search-filters">${ICONS.sliders}</button>
+              </div>
+              ${STATE.searchFiltersOpen ? `
+                <div class="filter-drawer">
+                  <div class="filter-field"><label class="filter-label">Channel</label><select class="filter-select" data-filter="searchChannel"><option value="all">All Channels</option>${STATE.channels.map(ch => `<option value="${escapeHtml(ch.channel_id)}" ${STATE.searchChannel === ch.channel_id ? 'selected' : ''}>${escapeHtml(ch.name)}</option>`).join('')}</select></div>
+                  <div class="filter-field"><label class="filter-label">Genre</label><select class="filter-select" data-filter="searchGenre"><option value="all">All Genres</option>${allGenres.map(g => `<option value="${escapeHtml(g)}" ${STATE.searchGenre === g ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('')}</select></div>
+                  <div class="filter-field"><label class="filter-label">Duration</label><select class="filter-select" data-filter="searchDuration"><option value="all">Any Length</option><option value="short">Under 1 Hour</option><option value="medium">1 – 5 Hours</option><option value="mega">Mega (5+ Hours)</option></select></div>
+                </div>
+              ` : ''}
+            </div>
+            <div style="padding:var(--space-lg);">
+              ${(!q && !hasActiveFilters) ? `
+                <div style="margin-bottom:20px;"><h2 class="rail-title" style="font-size:1rem;margin-bottom:10px;">Browse Genres</h2><div style="display:flex;flex-wrap:wrap;gap:8px;">${allGenres.map(g => `<button type="button" class="chip" data-action="quick-genre-search" data-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('')}</div></div>
+              ` : `
+                ${matchedSeries.length > 0 ? `<div style="margin-bottom:24px;"><h2 class="rail-title" style="margin-bottom:12px;">Series (${matchedSeries.length})</h2><div class="grid-2col">${matchedSeries.map(renderPosterCard).join('')}</div></div>` : ''}
+                ${matchedEpisodes.length > 0 ? `<div><h2 class="rail-title" style="margin-bottom:12px;">Episodes (${matchedEpisodes.length})</h2><div class="episode-list" style="padding:0;">${matchedEpisodes.slice(0, 40).map(ep => renderEpisodeListRow(ep, { showSeriesName: true })).join('')}</div></div>` : ''}
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMyListView() {
+        const savedSeries = STATE.myList.map(id => STATE.seriesMap.get(id)).filter(Boolean);
+        const favSeries = STATE.favourites.map(id => STATE.seriesMap.get(id)).filter(Boolean);
+        const watchLaterEps = STATE.watchLater.map(id => STATE.episodes.find(e => e.episode_id === id)).filter(Boolean);
+        const tab = STATE.libraryTab;
+
+        return `
+          <div class="view-container">
+            <header class="top-header">
+              <div class="top-bar"><h1 class="rail-title">My Library</h1><button type="button" class="xp-pill" data-action="open-submit-modal">+ Submit Video</button></div>
+              <div class="chips-strip">
+                <button type="button" class="chip ${tab === 'mylist' ? 'active' : ''}" data-action="switch-library-tab" data-tab="mylist">My List (${savedSeries.length})</button>
+                <button type="button" class="chip ${tab === 'watchlater' ? 'active' : ''}" data-action="switch-library-tab" data-tab="watchlater">Watch Later (${watchLaterEps.length})</button>
+                <button type="button" class="chip ${tab === 'favourites' ? 'active' : ''}" data-action="switch-library-tab" data-tab="favourites">Favourites (${favSeries.length})</button>
+                <button type="button" class="chip ${tab === 'submissions' ? 'active' : ''}" data-action="switch-library-tab" data-tab="submissions">Submissions (${STATE.submissions.length})</button>
+              </div>
+            </header>
+            <div style="padding:var(--space-lg);">
+              ${tab === 'watchlater' ? (watchLaterEps.length ? `<div class="episode-list" style="padding:0;">${watchLaterEps.map(ep => renderEpisodeListRow(ep, { showSeriesName: true })).join('')}</div>` : `<div class="state-box"><p class="state-desc">No episodes in Watch Later.</p></div>`) :
+                tab === 'favourites' ? (favSeries.length ? `<div class="grid-2col">${favSeries.map(renderPosterCard).join('')}</div>` : `<div class="state-box"><p class="state-desc">No Favourites saved yet.</p></div>`) :
+                tab === 'submissions' ? (STATE.submissions.length ? STATE.submissions.map(s => `<div class="card-surface"><strong>${escapeHtml(s.title)}</strong><div style="font-size:0.75rem;color:var(--badge-warn);">${escapeHtml(s.status)} • ${escapeHtml(s.youtube_url)}</div></div>`).join('') : `<div class="state-box"><p class="state-desc">No videos submitted yet.</p></div>`) :
+                (savedSeries.length ? `<div class="grid-2col">${savedSeries.map(renderPosterCard).join('')}</div>` : `<div class="state-box"><p class="state-desc">Your list is empty.</p></div>`)}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSupportView() {
+        return `
+          <div class="view-container">
+            <header class="top-header"><div class="top-bar"><button type="button" class="icon-btn" data-action="go-back">${ICONS.back}</button><h1 class="rail-title">Support &amp; Official Channels</h1></div></header>
+            <div class="community-box">
+              <div class="card-surface" style="background:linear-gradient(135deg,rgba(79,70,229,0.22),rgba(124,58,237,0.12));">
+                <h2 style="margin:0 0 6px;font-size:1.05rem;">Support Our Storytelling ✨</h2>
+                <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">Join our official Telegram channels below and support our creators directly using Telegram Gifts or Star reactions on posts.</p>
+              </div>
+              ${STATE.channels.map(ch => `
+                <div class="league-row" style="padding:14px;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="font-size:1.6rem;">${escapeHtml(ch.icon)}</div>
+                    <div><div style="font-weight:700;">${escapeHtml(ch.name)}</div><div style="font-size:0.72rem;color:var(--text-muted);">Official Telegram Channel</div></div>
+                  </div>
+                  ${ch.telegram_link ? `<button type="button" class="btn-accent" data-action="open-external" data-url="${escapeHtml(ch.telegram_link)}">Join</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSubmitModal() {
+        if (!STATE.submitModalOpen) return '';
+        const previewVid = extractYouTubeId(STATE.submitUrl);
+        return `
+          <div class="modal-backdrop">
+            <div class="modal-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h2 class="rail-title">Submit a Video</h2>
+                <button type="button" class="icon-btn" data-action="close-submit-modal">${ICONS.close}</button>
+              </div>
+              <form id="video-submit-form">
+                <div class="form-group"><label class="filter-label">YouTube URL *</label><input id="sub-url" class="form-input" type="url" placeholder="https://youtu.be/..." value="${escapeHtml(STATE.submitUrl)}" required /></div>
+                ${previewVid ? `<div class="preview-box"><img src="https://i.ytimg.com/vi/${escapeHtml(previewVid)}/hqdefault.jpg" alt="" /><div style="font-size:0.75rem;color:var(--badge-success);">✓ Verified ID: ${escapeHtml(previewVid)}</div></div>` : ''}
+                <div class="form-group"><label class="filter-label">Video Title *</label><input id="sub-title" class="form-input" type="text" placeholder="Episode title" value="${escapeHtml(STATE.submitTitle)}" required /></div>
+                <div class="form-group"><label class="filter-label">Series Name</label><input id="sub-series" class="form-input" type="text" placeholder="e.g. Hero of Darkness" value="${escapeHtml(STATE.submitSeriesTitle)}" /></div>
+                <div style="display:flex;gap:8px;"><button type="button" class="btn-glass" style="flex:1;" data-action="close-submit-modal">Cancel</button><button type="submit" class="btn-accent" style="flex:2;">Submit</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBottomNav() {
+        if (STATE.route.name === 'player') return '';
+        const current = STATE.route.name;
+        const items = [
+          { id: 'home', label: 'Home', icon: ICONS.home },
+          { id: 'search', label: 'Discover', icon: ICONS.search },
+          { id: 'community', label: 'Community', icon: ICONS.users },
+          { id: 'aria', label: 'ARIA AI', icon: ICONS.sparkles },
+          { id: 'profile', label: 'Profile', icon: ICONS.user }
+        ];
+        return `
+          <nav class="bottom-nav" aria-label="Main navigation">
+            <div class="bottom-nav-inner">
+              ${items.map(item => `
+                <button type="button" class="nav-item ${current === item.id ? 'active' : ''}" data-action="nav" data-route="${item.id}">
+                  <span class="nav-icon-pill">${item.icon}</span>
+                  <span>${item.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </nav>
+        `;
+      }
+
+      function setupHeroAutoplay() {
+        clearInterval(heroTimer);
+        const track = document.getElementById('hero-track');
+        if (!track) return;
+        const slides = track.querySelectorAll('.hero-slide');
+        if (slides.length <= 1) return;
+        heroTimer = setInterval(() => {
+          if (STATE.heroPaused || STATE.route.name !== 'home' || document.hidden || STATE.submitModalOpen) return;
+          STATE.heroIndex = (STATE.heroIndex + 1) % slides.length;
+          track.scrollTo({ left: STATE.heroIndex * track.clientWidth, behavior: 'smooth' });
+          document.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === STATE.heroIndex));
+        }, CONFIG.HERO_AUTOPLAY_MS);
+      }
+
+      function renderApp() {
+        const app = document.getElementById('app');
+        if (!app) return;
+        app.className = STATE.route.name === 'player' ? 'app-shell player-mode' : 'app-shell';
+
+        const views = {
+          home: renderHomeView,
+          series: renderSeriesView,
+          player: renderPlayerView,
+          search: renderSearchView,
+          community: renderCommunityView,
+          aria: renderAriaView,
+          league: renderArtLeagueView,
+          spin: renderSpinView,
+          profile: renderProfileView,
+          admin: renderAdminView,
+          mylist: renderMyListView,
+          support: renderSupportView
+        };
+
+        const viewFn = views[STATE.route.name] || renderHomeView;
+        app.innerHTML = viewFn() + renderBottomNav() + renderSubmitModal();
+
+        if (STATE.route.name === 'home') {
+          setupHeroAutoplay();
+          if (STATE.homeScrollY > 0 && !STATE.submitModalOpen) window.scrollTo(0, STATE.homeScrollY);
+        } else if (STATE.route.name === 'player') {
+          window.scrollTo(0, 0);
+          const row = document.getElementById('current-playing-row');
+          if (row) setTimeout(() => row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150);
+        }
+      }
+
+      function bindEvents() {
+        document.addEventListener('click', (e) => {
+          const target = e.target.closest('[data-action]');
+          if (!target) return;
+          const action = target.getAttribute('data-action');
+
+          if (action === 'nav') { haptic('selection'); navigate(target.getAttribute('data-route') || 'home'); }
+          else if (action === 'go-back') handleBackNavigation();
+          else if (action === 'open-series') { haptic('light'); navigate('series', { seriesId: target.getAttribute('data-series-id') }); }
+          else if (action === 'play-episode') {
+            haptic('medium');
+            const ep = STATE.episodes.find(i => i.episode_id === target.getAttribute('data-episode-id'));
+            if (ep) { recordEpisodeWatch(ep); navigate('player', { episodeId: ep.episode_id }); }
+          }
+          else if (action === 'filter-channel') { STATE.activeChannelFilter = target.getAttribute('data-channel-id') || 'all'; renderApp(); }
+          else if (action === 'filter-genre') { STATE.activeGenreFilter = target.getAttribute('data-genre') || 'all'; renderApp(); }
+          else if (action === 'hero-dot') {
+            const idx = Number(target.getAttribute('data-index')) || 0;
+            const track = document.getElementById('hero-track');
+            if (track) { STATE.heroIndex = idx; track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' }); }
+          }
+          else if (action === 'toggle-mylist') toggleMyList(target.getAttribute('data-series-id'));
+          else if (action === 'toggle-favourite') toggleFavourite(target.getAttribute('data-series-id'));
+          else if (action === 'toggle-watchlater') toggleWatchLater(target.getAttribute('data-episode-id'));
+          else if (action === 'switch-library-tab') { STATE.libraryTab = target.getAttribute('data-tab'); renderApp(); }
+          else if (action === 'open-library-tab') { STATE.libraryTab = target.getAttribute('data-tab'); navigate('mylist'); }
+          else if (action === 'switch-community-tab') { STATE.communityTab = target.getAttribute('data-tab'); renderApp(); }
+          else if (action === 'set-league-tab') { STATE.leagueTab = target.getAttribute('data-tab'); renderApp(); }
+          else if (action === 'set-league-period') { STATE.leaguePeriod = target.getAttribute('data-period'); renderApp(); }
+          else if (action === 'set-admin-tab') { STATE.adminTab = target.getAttribute('data-tab'); renderApp(); }
+          else if (action === 'vote-poll') voteOnPoll(target.getAttribute('data-poll-id'), target.getAttribute('data-option-id'));
+          else if (action === 'like-comment') {
+            const c = STATE.comments.find(i => i.id === target.getAttribute('data-comment-id'));
+            if (c) { c.likedByMe = !c.likedByMe; c.likes += c.likedByMe ? 1 : -1; storageSet(CONFIG.STORAGE_KEYS.COMMENTS, STATE.comments); renderApp(); }
+          }
+          else if (action === 'start-reply') { STATE.replyToCommentId = target.getAttribute('data-comment-id'); renderApp(); }
+          else if (action === 'report-comment') { showToast('Comment reported to moderators'); }
+          else if (action === 'block-user') {
+            const author = target.getAttribute('data-author');
+            if (author && !STATE.blockedUsers.includes(author)) { STATE.blockedUsers.push(author); showToast(`Blocked ${author}`); renderApp(); }
+          }
+          else if (action === 'upvote-feedback') {
+            const fb = STATE.feedbackList.find(i => i.id === target.getAttribute('data-fb-id'));
+            if (fb && !fb.upvoted) { fb.upvoted = true; fb.upvotes++; storageSet(CONFIG.STORAGE_KEYS.FEEDBACK, STATE.feedbackList); awardXp(10, 'Upvoted Feedback'); renderApp(); }
+          }
+          else if (action === 'aria-prompt') askAria(target.getAttribute('data-prompt'));
+          else if (action === 'answer-aria-quiz') {
+            if (!STATE.ariaQuiz) return;
+            const ans = target.getAttribute('data-answer');
+            if (ans === STATE.ariaQuiz.answer) {
+              STATE.ariaMessages.push({ role: 'aria', text: `Spot on! "${ans}" is correct! You earned +30 XP.`, recs: [] });
+              awardXp(30, 'ARIA Quiz Master');
+            } else {
+              STATE.ariaMessages.push({ role: 'aria', text: `Close! The right answer was "${STATE.ariaQuiz.answer}". Ask me for another quiz anytime!`, recs: [] });
+            }
+            STATE.ariaQuiz = null;
+            renderApp();
+          }
+          else if (action === 'spin-wheel') spinDailyWheel();
+          else if (action === 'set-theme') {
+            STATE.profile.activeTheme = target.getAttribute('data-theme-id');
+            applyActiveTheme();
+            storageSet(CONFIG.STORAGE_KEYS.PROFILE, STATE.profile);
+            renderApp();
+          }
+          else if (action === 'admin-pin-comment') {
+            const c = STATE.comments.find(i => i.id === target.getAttribute('data-comment-id'));
+            if (c) { c.pinned = !c.pinned; storageSet(CONFIG.STORAGE_KEYS.COMMENTS, STATE.comments); renderApp(); }
+          }
+          else if (action === 'admin-delete-comment') {
+            STATE.comments = STATE.comments.filter(i => i.id !== target.getAttribute('data-comment-id'));
+            storageSet(CONFIG.STORAGE_KEYS.COMMENTS, STATE.comments);
+            showToast('Comment removed');
+            renderApp();
+          }
+          else if (action === 'admin-fb-status') {
+            const fb = STATE.feedbackList.find(i => i.id === target.getAttribute('data-fb-id'));
+            if (fb) { fb.status = target.getAttribute('data-status'); storageSet(CONFIG.STORAGE_KEYS.FEEDBACK, STATE.feedbackList); showToast(`Status updated to ${fb.status}`); renderApp(); }
+          }
+          else if (action === 'open-notifs') {
+            STATE.notifications.forEach(n => { n.read = true; });
+            storageSet(CONFIG.STORAGE_KEYS.NOTIFS, STATE.notifications);
+            const latest = STATE.notifications[0];
+            showToast(latest ? `${latest.title}: ${latest.body}` : 'No new notifications');
+            renderApp();
+          }
+          else if (action === 'open-submit-modal') { STATE.submitModalOpen = true; syncTelegramChrome(); renderApp(); }
+          else if (action === 'close-submit-modal') { STATE.submitModalOpen = false; syncTelegramChrome(); renderApp(); }
+          else if (action === 'toggle-search-filters') { STATE.searchFiltersOpen = !STATE.searchFiltersOpen; renderApp(); }
+          else if (action === 'quick-genre-search') { STATE.searchGenre = target.getAttribute('data-genre'); STATE.searchFiltersOpen = true; renderApp(); }
+          else if (action === 'clear-search') { STATE.searchQuery = ''; renderApp(); }
+          else if (action === 'toggle-intro') { STATE.introExpanded = !STATE.introExpanded; renderApp(); }
+          else if (action === 'toggle-sort') { STATE.seriesSort = STATE.seriesSort === 'oldest' ? 'newest' : 'oldest'; renderApp(); }
+          else if (action === 'open-external') openExternalUrl(target.getAttribute('data-url'));
+          else if (action === 'share-series') {
+            const ser = STATE.seriesMap.get(target.getAttribute('data-series-id'));
+            if (ser) {
+              const ch = STATE.channelMap.get(ser.channel_id);
+              const link = (ch && ch.telegram_link) ? ch.telegram_link : window.location.href;
+              openExternalUrl(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`Watch "${ser.title}" on Art Series`)}`);
+            }
+          }
+          else if (action === 'retry-fetch') loadCatalog(true);
+        });
+
+        document.addEventListener('input', (e) => {
+          if (!e.target) return;
+          if (e.target.id === 'search-input-field') {
+            STATE.searchQuery = e.target.value;
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => renderApp(), 200);
+          } else if (e.target.id === 'sub-url') {
+            STATE.submitUrl = e.target.value;
+            if (extractYouTubeId(STATE.submitUrl)) renderApp();
+          } else if (e.target.id === 'sub-title') STATE.submitTitle = e.target.value;
+          else if (e.target.id === 'sub-series') STATE.submitSeriesTitle = e.target.value;
+        });
+
+        document.addEventListener('change', (e) => {
+          const fk = e.target && e.target.getAttribute('data-filter');
+          if (fk && Object.prototype.hasOwnProperty.call(STATE, fk)) { STATE[fk] = e.target.value; renderApp(); }
+        });
+
+        document.addEventListener('submit', (e) => {
+          if (!e.target) return;
+          if (e.target.id === 'global-comment-form') {
+            e.preventDefault();
+            const inp = document.getElementById('comment-input');
+            if (inp) postComment('global', inp.value);
+          } else if (e.target.classList.contains('reply-form')) {
+            e.preventDefault();
+            const inp = e.target.querySelector('input');
+            if (inp) postComment('global', inp.value, e.target.getAttribute('data-parent-id'));
+          } else if (e.target.id === 'feedback-form') {
+            e.preventDefault();
+            const type = document.getElementById('fb-type').value;
+            const title = cleanStr(document.getElementById('fb-title').value);
+            const desc = cleanStr(document.getElementById('fb-desc').value);
+            const anon = document.getElementById('fb-anon').checked;
+            if (!title) return;
+            STATE.feedbackList.unshift({
+              id: 'fb_' + Date.now(), type, title, desc,
+              author: anon ? 'Anonymous' : STATE.profile.username,
+              status: 'Pending', upvotes: 1, upvoted: true, adminReply: ''
+            });
+            storageSet(CONFIG.STORAGE_KEYS.FEEDBACK, STATE.feedbackList);
+            awardXp(25, 'Submitted Feedback');
+            renderApp();
+          } else if (e.target.id === 'aria-chat-form') {
+            e.preventDefault();
+            const inp = document.getElementById('aria-input');
+            if (inp) askAria(inp.value);
+          } else if (e.target.id === 'video-submit-form') {
+            e.preventDefault();
+            const vid = extractYouTubeId(STATE.submitUrl);
+            if (!vid || !cleanStr(STATE.submitTitle)) { showToast('Enter valid YouTube link & title'); return; }
+            STATE.submissions.unshift({
+              id: 'sub_' + Date.now(), youtube_url: `https://youtu.be/${vid}`,
+              title: cleanStr(STATE.submitTitle), status: 'Pending Review'
+            });
+            storageSet(CONFIG.STORAGE_KEYS.SUBMISSIONS, STATE.submissions);
+            STATE.submitModalOpen = false; STATE.submitUrl = ''; STATE.submitTitle = '';
+            awardXp(40, 'Video Submission');
+            navigate('mylist');
+          }
+        });
+
+        window.addEventListener('hashchange', () => {
+          STATE.route = parseHash();
+          syncTelegramChrome();
+          renderApp();
+        });
+      }
+
+      function hasSupabaseConfig() {
+        return Boolean(cleanStr(CONFIG.SUPABASE_URL) && cleanStr(CONFIG.SUPABASE_ANON_KEY));
+      }
+
+      async function sbRequest(path, method = 'GET', bodyObj = null) {
+        if (!hasSupabaseConfig()) return null;
+        const baseUrl = cleanStr(CONFIG.SUPABASE_URL).replace(/\/+$/, '');
+        const key = cleanStr(CONFIG.SUPABASE_ANON_KEY);
+        const headers = {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'Prefer': method === 'POST' ? 'return=representation' : 'return=minimal'
+        };
+        const opts = { method, headers };
+        if (bodyObj !== null && method !== 'GET') opts.body = JSON.stringify(bodyObj);
+        const res = await fetch(`${baseUrl}/rest/v1/${path}`, opts);
+        if (!res.ok) return null;
+        if (method === 'GET' || method === 'POST') {
+          try { return await res.json(); } catch (_) { return null; }
+        }
+        return true;
+      }
+
+      async function syncUserProfileToSupabase() {
+        if (!hasSupabaseConfig()) return;
+        const uid = Number(STATE.profile.userId);
+        if (!uid || Number.isNaN(uid)) return;
+        const lvl = computeLevel(STATE.profile.xp).level;
+        try {
+          await sbRequest('users?on_conflict=telegram_id', 'POST', {
+            telegram_id: uid,
+            username: STATE.profile.handle || null,
+            full_name: STATE.profile.username,
+            bio: STATE.profile.bio || '',
+            xp: Number(STATE.profile.xp) || 0,
+            level: lvl,
+            active_theme: STATE.profile.activeTheme || 'default',
+            badges: STATE.profile.badges || ['Early Explorer'],
+            last_active_at: new Date().toISOString()
+          });
+        } catch (_) {}
+      }
+
+      async function pullCommunityFromSupabase() {
+        if (!hasSupabaseConfig()) return;
+        try {
+          const [remoteComments, remoteFeedback] = await Promise.all([
+            sbRequest('comments?is_hidden=eq.false&order=is_pinned.desc,created_at.desc&limit=40', 'GET'),
+            sbRequest('feedback?order=upvotes.desc,created_at.desc&limit=40', 'GET')
+          ]);
+          let updated = false;
+          if (Array.isArray(remoteComments) && remoteComments.length > 0) {
+            STATE.comments = remoteComments.map(rc => ({
+              id: String(rc.id),
+              contextId: String(rc.context_id || 'global'),
+              author: `User #${rc.telegram_id}`,
+              handle: '',
+              badge: 'Verified',
+              text: String(rc.body || ''),
+              timestamp: 'Live',
+              likes: Number(rc.likes_count) || 0,
+              likedByMe: false,
+              pinned: Boolean(rc.is_pinned),
+              replies: []
+            }));
+            storageSet(CONFIG.STORAGE_KEYS.COMMENTS, STATE.comments);
+            updated = true;
+          }
+          if (Array.isArray(remoteFeedback) && remoteFeedback.length > 0) {
+            STATE.feedbackList = remoteFeedback.map(rf => ({
+              id: String(rf.id),
+              type: String(rf.category || 'Suggestion'),
+              title: String(rf.title || ''),
+              desc: String(rf.description || ''),
+              author: rf.is_anonymous ? 'Anonymous' : `User #${rf.telegram_id || 'Member'}`,
+              status: String(rf.status || 'Pending'),
+              upvotes: Number(rf.upvotes) || 1,
+              upvoted: false,
+              adminReply: String(rf.admin_reply || '')
+            }));
+            storageSet(CONFIG.STORAGE_KEYS.FEEDBACK, STATE.feedbackList);
+            updated = true;
+          }
+          if (updated) renderApp();
+        } catch (_) {}
+      }
+
+      function init() {
+        const loadKey = (k, target) => {
+          const val = storageGet(k);
+          if (val !== null) STATE[target] = val;
+        };
+        loadKey(CONFIG.STORAGE_KEYS.MY_LIST, 'myList');
+        loadKey(CONFIG.STORAGE_KEYS.FAVOURITES, 'favourites');
+        loadKey(CONFIG.STORAGE_KEYS.WATCH_LATER, 'watchLater');
+        loadKey(CONFIG.STORAGE_KEYS.SUBMISSIONS, 'submissions');
+        loadKey(CONFIG.STORAGE_KEYS.WATCHED, 'watched');
+        loadKey(CONFIG.STORAGE_KEYS.HISTORY, 'history');
+        loadKey(CONFIG.STORAGE_KEYS.RECENT_SEARCH, 'recentSearches');
+        loadKey(CONFIG.STORAGE_KEYS.POLLS, 'polls');
+        loadKey(CONFIG.STORAGE_KEYS.COMMENTS, 'comments');
+        loadKey(CONFIG.STORAGE_KEYS.FEEDBACK, 'feedbackList');
+        loadKey(CONFIG.STORAGE_KEYS.NOTIFS, 'notifications');
+        loadKey(CONFIG.STORAGE_KEYS.SPIN, 'spinState');
+
+        const savedProfile = storageGet(CONFIG.STORAGE_KEYS.PROFILE);
+        if (savedProfile && typeof savedProfile === 'object') {
+          STATE.profile = { ...STATE.profile, ...savedProfile };
+        }
+
+        if (tg) {
+          try {
+            tg.ready();
+            tg.expand();
+            if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+            if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#07080f');
+            if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#07080f');
+            if (tg.BackButton && typeof tg.BackButton.onClick === 'function') tg.BackButton.onClick(handleBackNavigation);
+
+            const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (u) {
+              STATE.profile.userId = String(u.id);
+              STATE.profile.username = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || STATE.profile.username;
+              STATE.profile.handle = u.username ? `@${u.username}` : STATE.profile.handle;
+              STATE.profile.avatarLetter = (STATE.profile.username[0] || 'A').toUpperCase();
+              if (CONFIG.ADMIN_TELEGRAM_IDS.includes(Number(u.id))) STATE.profile.isAdmin = true;
+            }
+          } catch (_) {}
+        }
+
+        applyActiveTheme();
+        seedCommunityDefaults();
+        STATE.route = parseHash();
+        syncTelegramChrome();
+        bindEvents();
+        loadCatalog(false);
+        syncUserProfileToSupabase();
+        pullCommunityFromSupabase();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>

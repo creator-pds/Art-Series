@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080f" />
+  <meta name="color-scheme" content="dark" />
+  <title>ART SERIES</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-base: #07080f;
+      --bg-elevated: #0e101c;
+      --bg-card: #141829;
+      --bg-glass: rgba(9, 11, 20, 0.88);
+      --bg-glass-light: rgba(255, 255, 255, 0.07);
+      --accent-start: #4f46e5;
+      --accent-end: #7c3aed;
+      --accent-gradient: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
+      --accent-glow: rgba(124, 58, 237, 0.38);
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-text: #a5b4fc;
+      --neon-lime: #a3e635;
+      --neon-cyan: #38bdf8;
+      --neon-rose: #fb7185;
+      --neon-amber: #fbbf24;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(165, 180, 252, 0.24);
+      --badge-new: #e11d48;
+      --badge-short: #0ea5e9;
+      --badge-success: #10b981;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --text-xs: 0.72rem;
+      --text-sm: 0.85rem;
+      --text-base: 0.95rem;
+      --text-lg: 1.14rem;
+      --text-xl: 1.42rem;
+      --header-height: 58px;
+      --nav-height: 64px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background-color: var(--bg-base); color: var(--text-primary);
+      font-family: var(--font-family); font-size: 16px; line-height: 1.45;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button {
+      cursor: pointer; border: none; background: none; padding: 0; min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; touch-action: manipulation;
+      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+    button:active { transform: scale(0.97); }
+    img { display: block; max-width: 100%; }
+
+    .app-shell {
+      min-height: 100dvh; width: 100%; max-width: 960px; margin: 0 auto;
+      overflow-x: clip; padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 34px);
+    }
+    .app-shell.player-mode { padding-bottom: calc(var(--safe-bottom) + 32px); }
+
+    /* Shared Top Bar */
+    .top-header {
+      position: sticky; top: 0; z-index: 50; background: var(--bg-glass);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glow);
+      padding-top: var(--safe-top); transform: translateZ(0);
+    }
+    .top-bar {
+      height: var(--header-height); padding: 0 var(--space-lg);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 10px; background: var(--accent-gradient);
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px var(--accent-glow);
+    }
+    .brand-title {
+      font-size: 1.08rem; font-weight: 800; letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #fff 0%, #c7d2fe 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .icon-btn { width: 40px; height: 40px; min-height: 40px; border-radius: var(--radius-full); background: var(--bg-glass-light); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+    .xp-pill { min-height: 32px; padding: 0 11px; border-radius: var(--radius-full); background: var(--accent-soft); border: 1px solid var(--border-glow); color: var(--accent-text); font-size: 0.72rem; font-weight: 800; }
+
+    /* ======================================================================
+       TAB 1 UI: CINEMATIC OTT HERO + LIME CHIPS
+       ====================================================================== */
+    .chips-strip { display: flex; align-items: center; gap: 8px; padding: 0 var(--space-lg) 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; }
+    .chips-strip::-webkit-scrollbar { display: none; }
+    .chip { min-height: 36px; padding: 0 15px; border-radius: var(--radius-full); background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .chip.active { background: var(--neon-lime); color: #07080f; border-color: var(--neon-lime); }
+
+    .hero-section { position: relative; width: 100%; overflow: hidden; background: var(--bg-elevated); touch-action: pan-y; }
+    .hero-track { display: flex; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; }
+    .hero-track::-webkit-scrollbar { display: none; }
+    .hero-slide { flex: 0 0 100%; width: 100%; scroll-snap-align: start; position: relative; aspect-ratio: 16 / 13; max-height: 430px; min-height: 315px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+    @media (min-width: 640px) { .hero-slide { aspect-ratio: 16 / 9; } }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .hero-fallback-bg { position: absolute; inset: 0; background: radial-gradient(circle at 75% 22%, #4338ca 0%, #1e1b4b 48%, #07080f 100%); display: flex; align-items: center; justify-content: center; font-size: 4.5rem; pointer-events: none; }
+    .hero-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,8,15,0.22) 0%, rgba(7,8,15,0.12) 34%, rgba(7,8,15,0.92) 76%, #07080f 100%), linear-gradient(90deg, rgba(7,8,15,0.72) 0%, transparent 70%); }
+    .hero-content { position: relative; z-index: 2; padding: var(--space-lg); padding-bottom: 36px; max-width: 540px; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: var(--radius-full); background: rgba(79, 70, 229, 0.38); border: 1px solid rgba(165, 180, 252, 0.38); color: #e0e7ff; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
+    .hero-title { margin: 0 0 6px; font-size: var(--text-xl); font-weight: 800; line-height: 1.18; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-meta { margin: 0 0 14px; font-size: var(--text-xs); color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero-actions { display: flex; align-items: center; gap: 10px; }
+    .hero-dots { position: absolute; bottom: 10px; left: var(--space-lg); right: var(--space-lg); display: flex; align-items: center; justify-content: center; gap: 6px; z-index: 3; }
+    .hero-dot { min-height: 28px; min-width: 28px; padding: 0; }
+    .hero-dot::after { content: ''; width: 6px; height: 6px; border-radius: 9999px; background: rgba(255,255,255,0.35); transition: all 0.25s; }
+    .hero-dot.active::after { width: 22px; background: var(--neon-lime); }
+
+    .btn-primary-white { background: #fff; color: #07080f; font-weight: 800; font-size: var(--text-sm); padding: 0 20px; border-radius: var(--radius-sm); min-height: 44px; box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
+    .btn-glass { background: rgba(255,255,255,0.11); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.16); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0 15px; border-radius: var(--radius-sm); min-height: 44px; }
+    .btn-accent { background: var(--accent-gradient); color: #fff; font-weight: 700; font-size: var(--text-sm); padding: 0 16px; border-radius: var(--radius-sm); min-height: 42px; box-shadow: 0 6px 18px var(--accent-glow); }
+    .btn-disabled { opacity: 0.42; pointer-events: none; }
+
+    .rail-section { margin-top: var(--space-xl); }
+    .rail-header { padding: 0 var(--space-lg); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rail-title { margin: 0; font-size: var(--text-lg); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .rail-badge-count { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-full); background: var(--bg-glass-light); color: var(--text-muted); }
+    .rail-link { font-size: var(--text-xs); font-weight: 700; color: var(--accent-text); min-height: 36px; padding: 0 6px; }
+    .rail-scroll { display: flex; gap: 12px; padding: 0 var(--space-lg) 4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; }
+    .rail-scroll::-webkit-scrollbar { display: none; }
+
+    .ep-card { flex: 0 0 232px; width: 232px; scroll-snap-align: start; text-align: left; display: flex; flex-direction: column; align-items: stretch; padding: 0; }
+    .ep-thumb-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .ep-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .short-card { flex: 0 0 150px; width: 150px; scroll-snap-align: start; text-align: left; display: flex; flex-direction: column; align-items: stretch; padding: 0; }
+    .short-thumb-wrap { position: relative; width: 100%; aspect-ratio: 9 / 14; border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .short-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .thumb-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, #1e1b4b, #312e81 50%, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    .badge-new { position: absolute; top: 8px; left: 8px; background: var(--badge-new); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
+    .badge-short { position: absolute; top: 8px; left: 8px; background: var(--badge-short); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
+    .badge-duration { position: absolute; bottom: 8px; right: 8px; background: rgba(7,8,15,0.88); color: #f8fafc; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+    .badge-part-pill { position: absolute; bottom: 8px; left: 8px; background: rgba(79,70,229,0.92); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+    .progress-track { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.2); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-start), var(--neon-lime)); }
+    .ep-card-body { padding-top: 8px; }
+    .ep-card-title { margin: 0; font-size: var(--text-sm); font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ep-card-sub { margin: 3px 0 0; font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .poster-card { flex: 0 0 134px; width: 134px; scroll-snap-align: start; text-align: left; display: flex; flex-direction: column; align-items: stretch; padding: 0; }
+    @media (min-width: 640px) { .poster-card { flex-basis: 158px; width: 158px; } }
+    .poster-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 12px 26px rgba(0,0,0,0.48); }
+    .poster-wrap img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .poster-emoji-cover { width: 100%; height: 100%; background: linear-gradient(155deg, #1e1b4b, #312e81 48%, #090d16); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; text-align: center; gap: 8px; }
+    .poster-emoji-icon { font-size: 2.5rem; }
+    .poster-emoji-label { font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.88); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .poster-status-badge { position: absolute; top: 8px; right: 8px; background: rgba(7,8,15,0.88); color: var(--text-secondary); font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+    .poster-ep-count { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 8px 6px; background: linear-gradient(180deg, transparent, rgba(7,8,15,0.94)); font-size: 0.68rem; font-weight: 700; color: #e2e8f0; }
+    .poster-title { margin: 7px 0 0; font-size: var(--text-sm); font-weight: 700; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .poster-genre { margin: 2px 0 0; font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ======================================================================
+       TAB 2 UI: INTEREST PILL MATRIX + DISCOVERY GRID
+       ====================================================================== */
+    .interest-matrix { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .interest-pill {
+      min-height: 38px; padding: 0 16px; border-radius: var(--radius-full);
+      background: var(--bg-card); border: 1px solid var(--border-glow);
+      font-size: var(--text-xs); font-weight: 700; color: var(--text-primary);
+    }
+    .interest-pill.picked { background: var(--accent-gradient); color: #fff; border-color: transparent; }
+
+    /* ======================================================================
+       TAB 3 UI: BENTO METRIC GRID + RANKINGS
+       ====================================================================== */
+    .bento-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .bento-card-purple { border-radius: var(--radius-md); padding: 14px; background: linear-gradient(145deg, rgba(124, 58, 237, 0.34), rgba(20, 24, 41, 0.96)); border: 1px solid rgba(167, 139, 250, 0.35); }
+    .bento-card-cyan { border-radius: var(--radius-md); padding: 14px; background: linear-gradient(145deg, rgba(14, 165, 233, 0.28), rgba(20, 24, 41, 0.96)); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .bento-card-lime { border-radius: var(--radius-md); padding: 14px; background: linear-gradient(145deg, rgba(132, 204, 22, 0.24), rgba(20, 24, 41, 0.96)); border: 1px solid rgba(163, 230, 53, 0.35); }
+    .bento-card-rose { border-radius: var(--radius-md); padding: 14px; background: linear-gradient(145deg, rgba(244, 63, 94, 0.24), rgba(20, 24, 41, 0.96)); border: 1px solid rgba(251, 113, 133, 0.35); }
+
+    /* ======================================================================
+       TAB 4 UI: CLEAN MESSAGE / CHAT STREAM + POLLS + ARIA
+       ====================================================================== */
+    .chat-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 10px; }
+    .chat-bubble { max-width: 86%; padding: 10px 14px; border-radius: 14px; font-size: var(--text-sm); margin-bottom: 10px; }
+    .chat-bubble.aria { background: var(--bg-card); border: 1px solid var(--border-glow); }
+    .chat-bubble.user { margin-left: auto; background: var(--accent-gradient); color: #fff; }
+    .poll-opt { width: 100%; justify-content: space-between; padding: 11px 13px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); margin-top: 8px; font-size: var(--text-xs); font-weight: 700; }
+
+    /* ======================================================================
+       TAB 5 UI: WALLET & SUPPORT CARDS
+       ====================================================================== */
+    .wallet-card { background: var(--bg-elevated); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
+    .wallet-addr { padding: 10px 12px; border-radius: 10px; background: var(--bg-base); border: 1px solid var(--border-subtle); font-family: monospace; font-size: 0.74rem; word-break: break-all; color: var(--neon-cyan); margin: 8px 0; }
+
+    /* Series & Player */
+    .series-hero { position: relative; width: 100%; min-height: 285px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding-top: calc(var(--safe-top) + 48px); }
+    .series-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(14px) brightness(0.45); transform: scale(1.12); pointer-events: none; }
+    .series-hero-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,8,15,0.35), rgba(7,8,15,0.85) 68%, #07080f 100%); }
+    .series-header-body { position: relative; z-index: 2; padding: 0 var(--space-lg) var(--space-lg); display: flex; gap: 16px; align-items: flex-end; }
+    .series-poster-mini { width: 104px; aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; flex-shrink: 0; border: 1px solid var(--border-glow); background: var(--bg-card); }
+    .series-poster-mini img { width: 100%; height: 100%; object-fit: cover; }
+    .series-title { margin: 0 0 6px; font-size: var(--text-xl); font-weight: 800; line-height: 1.2; }
+    .series-actions-bar { padding: 0 var(--space-lg); display: flex; gap: 8px; align-items: center; }
+    .series-actions-bar .btn-primary-white { flex: 1; }
+    .series-intro-box { padding: var(--space-md) var(--space-lg) 0; }
+    .series-intro-text { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.52; max-width: 46ch; }
+    .series-intro-text.clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .text-toggle-btn { min-height: 32px; font-size: var(--text-xs); font-weight: 700; color: var(--accent-text); padding: 0; }
+    .episodes-toolbar { padding: var(--space-xl) var(--space-lg) var(--space-md); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); }
+    .sort-btn { min-height: 36px; padding: 0 12px; border-radius: var(--radius-full); background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: var(--text-xs); font-weight: 700; color: var(--text-secondary); }
+    .episode-list { padding: var(--space-sm) var(--space-lg); display: flex; flex-direction: column; gap: 10px; }
+    .episode-row-card { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+    .episode-row-card.active-playing { background: var(--accent-soft); border-color: var(--border-glow); }
+    .episode-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 44px; }
+    .episode-row-thumb { position: relative; width: 118px; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; flex-shrink: 0; background: var(--bg-card); }
+    .episode-row-thumb img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .episode-row-info { flex: 1; min-width: 0; }
+    .episode-part-label { font-size: 0.7rem; font-weight: 800; color: var(--accent-text); text-transform: uppercase; }
+    .watched-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 0.65rem; font-weight: 700; color: var(--badge-success); background: rgba(16, 185, 129, 0.14); padding: 1px 6px; border-radius: 5px; }
+    .episode-row-title { margin: 2px 0 0; font-size: var(--text-sm); font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .row-quick-btn { width: 38px; height: 38px; min-height: 38px; border-radius: var(--radius-full); color: var(--text-muted); flex-shrink: 0; }
+    .row-quick-btn.saved { color: var(--neon-lime); background: rgba(163, 230, 53, 0.14); }
+
+    .player-sticky-wrap { position: sticky; top: 0; z-index: 45; background: #000; padding-top: var(--safe-top); border-bottom: 1px solid var(--border-subtle); }
+    .player-aspect-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+    .player-aspect-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .player-error-box { position: absolute; inset: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(circle at center, #1e1b4b, #07080f); gap: 10px; }
+    .player-details { padding: var(--space-lg); border-bottom: 1px solid var(--border-subtle); }
+    .player-series-link { min-height: 28px; padding: 0; font-size: var(--text-xs); font-weight: 700; color: var(--accent-text); }
+    .player-ep-title { margin: 4px 0; font-size: var(--text-lg); font-weight: 800; }
+    .player-meta { font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 14px; }
+    .player-controls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .player-secondary-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .player-secondary-row > * { flex: 1 1 100px; }
+
+    .page-body { padding: var(--space-lg); }
+    .row-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-subtle); margin-top: 8px; }
+    .avatar-dot { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-gradient); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0; }
+    .form-input, .filter-select { width: 100%; background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: var(--radius-sm); padding: 9px 12px; font-size: var(--text-sm); color: var(--text-primary); min-height: 42px; }
+    .search-input-wrap { display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: var(--radius-md); padding: 0 12px; min-height: 46px; }
+    .search-input { flex: 1; background: transparent; border: none; color: var(--text-primary); font-size: var(--text-base); padding: 8px; outline: none; min-width: 0; }
+    .grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (min-width: 640px) { .grid-2col { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .grid-2col .poster-card { width: 100%; flex: none; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 55; background: var(--bg-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--border-glow); padding-bottom: var(--safe-bottom); }
+    .bottom-nav-inner { max-width: 960px; margin: 0 auto; height: var(--nav-height); display: grid; grid-template-columns: repeat(5, 1fr); }
+    .nav-item { flex-direction: column; gap: 3px; color: var(--text-muted); font-size: 0.64rem; font-weight: 700; min-height: 52px; }
+    .nav-item.active { color: #fff; }
+    .nav-item.active .nav-icon-pill { background: var(--neon-lime); color: #07080f; }
+    .nav-icon-pill { padding: 4px 12px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; transition: all 160ms ease; }
+
+    .state-box { padding: 36px var(--space-lg); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .state-desc { margin: 0; font-size: var(--text-sm); color: var(--text-muted); max-width: 34ch; }
+    .toast { position: fixed; bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px); left: 50%; transform: translateX(-50%) translateY(16px); background: #1e2235; color: #fff; border: 1px solid var(--border-glow); padding: 10px 18px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms ease; z-index: 100; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  
+    /* ======================================================================
+       HOMEPAGE MINI-GAMES ARCADE STRIP & MODAL (v9)
+       ====================================================================== */
+    .arcade-strip {
+      margin: var(--space-xl) var(--space-lg) 0;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(79, 70, 229, 0.22) 0%, rgba(14, 16, 28, 0.96) 65%, rgba(163, 230, 53, 0.08) 100%);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+    .arcade-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) { .arcade-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .arcade-game-btn {
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      min-height: 86px;
+      gap: 4px;
+    }
+    .arcade-game-btn:hover { border-color: var(--neon-lime); }
+    .arcade-icon { font-size: 1.35rem; line-height: 1; }
+    .arcade-name { font-size: 0.8rem; font-weight: 800; color: #fff; line-height: 1.25; }
+    .arcade-sub { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+
+    .game-overlay {
+      position: fixed; inset: 0; z-index: 95;
+      background: rgba(4, 5, 12, 0.9); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .game-panel {
+      width: 100%; max-width: 440px;
+      background: var(--bg-elevated); border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg); padding: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+    .game-arena {
+      margin: 14px 0; padding: 18px; border-radius: var(--radius-md);
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      min-height: 190px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; gap: 12px;
+    }
+    .mem-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; max-width: 240px; }
+    .mem-pad { min-height: 64px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; border: 1px solid var(--border-glow); }
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const CONFIG = {
+        APP_NAME: 'ART SERIES',
+        API_URL: 'https://script.google.com/macros/s/AKfycbyupcqZcwqfieoDEUPDMLi4SRil3bmWJlvr4JfO5o2tBRmjvpjooyfOPTww3alGG6fuag/exec?api=catalog',
+        SUPABASE_URL: 'https://sxhvgbqamalasbmrknmv.supabase.co',
+        SUPABASE_ANON_KEY: 'sb_publishable_d_Lvw4DlTrP39J738GIxNw_fRMYXSDP',
+        ADMIN_TELEGRAM_IDS: [8217488425],
+        FETCH_TIMEOUT_MS: 12000,
+        HERO_MAX_ITEMS: 5,
+        HERO_AUTOPLAY_MS: 6500,
+        MAX_CONTINUE_ITEMS: 30,
+        NEW_DAYS_THRESHOLD: 7,
+        SHORT_MAX_MINUTES: 10,
+        DONATIONS: [
+          {
+            id: 'erc20',
+            label: 'USDT — Ethereum (ERC20)',
+            address: '0x0258Ee890dE9387AD461C187019BF5109845D76a',
+            meta: 'Min: 0.01 USDT • Arrival: Up to 1 min • Send only USDT on ERC20'
+          },
+          {
+            id: 'trc20',
+            label: 'USDT — Tron (TRC20)',
+            address: 'TWQL5Fq9ZvTETKrjaooT8eQHB5c3WhUKjC',
+            meta: 'Min: 0.01 USDT • Arrival: Up to 1 min • Send only USDT on TRC20'
+          },
+          {
+            id: 'ton',
+            label: 'USDT — TON (TON)',
+            address: 'UQDFdQZHhZdbkRDgp2-0mBwdgjz4_sarVFRWkM5a-dAQhCx_',
+            meta: 'Min: 0.01 USDT • Arrival: Up to 1 min • Send only USDT on TON'
+          }
+        ],
+        STORAGE_KEYS: {
+          CATALOG: 'art_series_cat_v8',
+          MY_LIST: 'art_series_list_v8',
+          WATCH_LATER: 'art_series_wl_v8',
+          WATCHED: 'art_series_watched_v8',
+          HISTORY: 'art_series_hist_v8',
+          PROFILE: 'art_series_prof_v8',
+          COMMENTS: 'art_series_comm_v8',
+          POLLS: 'art_series_polls_v8'
+        },
+        FALLBACK_CHANNELS: [
+          { channel_id: 'c1', name: 'Art Explainer', telegram_link: 'https://t.me/art_explainer', icon: '🎬' },
+          { channel_id: 'c2', name: 'ART Billionaire', telegram_link: 'https://t.me/Art_billionaireexplainer', icon: '👑' },
+          { channel_id: 'c3', name: 'RRT world', telegram_link: 'https://t.me/RRT_world', icon: '🌍' }
+        ]
+      };
+
+      const STATE = {
+        loading: true,
+        error: null,
+        channels: [],
+        series: [],
+        episodes: [],
+        channelMap: new Map(),
+        seriesMap: new Map(),
+        episodesBySeries: new Map(),
+
+        myList: [],
+        watchLater: [],
+        watched: {},
+        history: [],
+        comments: [],
+        polls: [],
+        cryptoDonations: [],
+
+        artBillionaireStars: [
+          { name: 'Aaa', stars: 100 },
+          { name: 'Anime Hub', stars: 100 },
+          { name: 'S R Das', stars: 28 },
+          { name: 'Mayank RSajput', stars: 18 },
+          { name: 'md Ashif', stars: 7 },
+          { name: 'Shriyansh Vishwakarma', stars: 6 },
+          { name: 'Sohaib Khalid', stars: 4 },
+          { name: 'Afghan Boy', stars: 3 },
+          { name: 'Hari', stars: 2 },
+          { name: 'Vipin Sharma', stars: 2 },
+          { name: 'Nihal Shaikh', stars: 2 },
+          { name: 'Kamlesh Bondre', stars: 1 },
+          { name: 'RTG Network', stars: 1 },
+          { name: 'Mohit', stars: 1 },
+          { name: 'Avijit Raut', stars: 1 },
+          { name: 'Dhiraj Saikia', stars: 1 },
+          { name: 'Mahendr Kumar', stars: 1 },
+          { name: 'Rathva Kirtan', stars: 1 },
+          { name: 'Mazib Khan', stars: 1 },
+          { name: 'Rahul Yadav', stars: 1 },
+          { name: 'Kunal Patidar', stars: 1 }
+        ],
+
+        profile: {
+          userId: 'guest_user',
+          username: 'Story Explorer',
+          handle: '@explorer',
+          avatarLetter: 'A',
+          xp: 50
+        },
+
+        ariaMessages: [
+          { role: 'aria', text: 'Hi! I am ARIA, your Art Series AI assistant. Ask for novel recommendations or tap a quiz prompt below.' }
+        ],
+        ariaQuiz: null,
+
+        route: { name: 'home', params: {} },
+        activeChannelFilter: 'all',
+        activeGenreFilter: 'all',
+        seriesSort: 'oldest',
+        introExpanded: false,
+        leagueTab: 'stars',
+        communityTab: 'chat',
+        searchQuery: '',
+        searchChannel: 'all',
+        heroIndex: 0,
+        heroPaused: false,
+        homeScrollY: 0,
+
+        activeGameId: null,
+        gameScore: 0,
+        gameTimerSec: 0,
+        gameStatusText: '',
+        gameSequence: [],
+        gameUserSeq: [],
+        gameMemLock: false,
+        gameQuizItem: null,
+
+      };
+
+      let heroTimer = null;
+      let toastTimer = null;
+      const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+
+      function escapeHtml(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function cleanStr(val) {
+        if (val === null || val === undefined) return '';
+        const s = String(val).trim();
+        return (s === 'undefined' || s === 'null') ? '' : s;
+      }
+
+      function pluralize(count, singular, plural) {
+        const n = Number(count) || 0;
+        return `${n} ${n === 1 ? singular : (plural || singular + 's')}`;
+      }
+
+      function awardXp(pts, msg) {
+        STATE.profile.xp = (Number(STATE.profile.xp) || 0) + (Number(pts) || 0);
+        storageSet(CONFIG.STORAGE_KEYS.PROFILE, STATE.profile);
+        if (msg) showToast(`+${pts} XP • ${msg}`);
+      }
+
+      function parseDurationMinutes(durStr) {
+        const s = cleanStr(durStr).toLowerCase();
+        if (!s) return -1;
+        let total = 0;
+        const h = s.match(/(\d+)\s*h/);
+        const m = s.match(/(\d+)\s*m/);
+        if (h) total += parseInt(h[1], 10) * 60;
+        if (m) total += parseInt(m[1], 10);
+        if (total > 0) return total;
+        const parts = s.split(':').map(Number);
+        if (parts.length === 3 && !parts.some(Number.isNaN)) return parts[0] * 60 + parts[1];
+        if (parts.length === 2 && !parts.some(Number.isNaN)) return parts[0];
+        return -1;
+      }
+
+      function isShortVideo(ep) {
+        if (!ep) return false;
+        const title = cleanStr(ep.title).toLowerCase();
+        const url = cleanStr(ep.youtube_url).toLowerCase();
+        if (url.includes('/shorts/') || title.includes('#shorts') || title.includes('teaser') || title.includes('intro')) return true;
+        const mins = parseDurationMinutes(ep.duration);
+        return mins > 0 && mins <= CONFIG.SHORT_MAX_MINUTES;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function openExternalUrl(url) {
+        const safe = cleanStr(url);
+        if (!safe) return;
+        try {
+          if (/^https?:\/\/(t\.me|telegram\.me)\//i.test(safe) && tg && typeof tg.openTelegramLink === 'function') {
+            tg.openTelegramLink(safe);
+            return;
+          }
+          if (tg && typeof tg.openLink === 'function') {
+            tg.openLink(safe);
+            return;
+          }
+        } catch (_) {}
+        window.open(safe, '_blank', 'noopener,noreferrer');
+      }
+
+      function storageGet(key) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw !== null ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
+      }
+
+      function storageSet(key, val) {
+        try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+      }
+
+      function extractYouTubeId(url) {
+        const raw = cleanStr(url);
+        if (!raw) return '';
+        if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+        const m = raw.match(/(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/v\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/) || raw.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+        return (m && m[1]) ? m[1] : '';
+      }
+
+      function getYouTubeThumb(url) {
+        const vid = extractYouTubeId(url);
+        return vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : '';
+      }
+
+      function isImageUrl(s) {
+        const c = cleanStr(s);
+        return /^https?:\/\//i.test(c) || /^data:image\//i.test(c);
+      }
+
+      function getSeriesCoverInfo(ser) {
+        if (!ser) return { type: 'emoji', value: '🎬' };
+        const raw = cleanStr(ser.cover);
+        if (isImageUrl(raw)) return { type: 'image', value: raw };
+        const eps = STATE.episodesBySeries.get(ser.series_id) || [];
+        for (let i = eps.length - 1; i >= 0; i--) {
+          const t = getYouTubeThumb(eps[i].youtube_url);
+          if (t) return { type: 'image', value: t };
+        }
+        return { type: 'emoji', value: raw || '🎬' };
+      }
+
+      function isEpisodeNew(dateStr) {
+        const raw = cleanStr(dateStr);
+        if (!raw) return false;
+        const d = Date.parse(raw);
+        if (Number.isNaN(d)) return false;
+        const days = (Date.now() - d) / 86400000;
+        return days >= -1 && days <= CONFIG.NEW_DAYS_THRESHOLD;
+      }
+
+      function formatPartLabel(part) {
+        const p = cleanStr(part);
+        return !p ? 'Episode' : (/^\d+$/.test(p) ? `Part ${p}` : p);
+      }
+
+      function normalizeCatalog(raw) {
+        const data = (raw && typeof raw === 'object') ? raw : {};
+        const chList = Array.isArray(data.channels) ? data.channels : [];
+        const channels = chList.filter(c => c && cleanStr(c.name)).map((c, i) => ({
+          channel_id: cleanStr(c.channel_id) || `ch_${i}`,
+          name: cleanStr(c.name),
+          telegram_link: cleanStr(c.telegram_link),
+          icon: cleanStr(c.icon) || '📺'
+        }));
+        STATE.channels = channels.length > 0 ? channels : CONFIG.FALLBACK_CHANNELS.map(c => ({ ...c }));
+        STATE.channelMap = new Map(STATE.channels.map(c => [c.channel_id, c]));
+
+        const sList = Array.isArray(data.series) ? data.series : [];
+        STATE.series = sList.filter(s => s && cleanStr(s.title)).map((s, i) => ({
+          series_id: cleanStr(s.series_id) || `ser_${i}`,
+          channel_id: cleanStr(s.channel_id),
+          title: cleanStr(s.title),
+          intro: cleanStr(s.intro),
+          status: cleanStr(s.status),
+          cover: cleanStr(s.cover),
+          genre: cleanStr(s.genre)
+        }));
+        STATE.seriesMap = new Map(STATE.series.map(s => [s.series_id, s]));
+
+        const eList = Array.isArray(data.episodes) ? data.episodes : [];
+        STATE.episodesBySeries = new Map();
+        STATE.episodes = eList.filter(e => e && cleanStr(e.series_id)).map((e, i) => {
+          const item = {
+            episode_id: cleanStr(e.episode_id) || `ep_${i}`,
+            series_id: cleanStr(e.series_id),
+            part: cleanStr(e.part),
+            title: cleanStr(e.title) || formatPartLabel(e.part),
+            duration: cleanStr(e.duration),
+            youtube_url: cleanStr(e.youtube_url),
+            date: cleanStr(e.date)
+          };
+          if (!STATE.episodesBySeries.has(item.series_id)) STATE.episodesBySeries.set(item.series_id, []);
+          STATE.episodesBySeries.get(item.series_id).push(item);
+          return item;
+        });
+      }
+
+      async function loadCatalog(forceRefresh = false) {
+        const cached = storageGet(CONFIG.STORAGE_KEYS.CATALOG);
+        if (cached && !forceRefresh) {
+          normalizeCatalog(cached);
+          STATE.loading = false;
+          renderApp();
+        }
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), CONFIG.FETCH_TIMEOUT_MS);
+          const res = await fetch(CONFIG.API_URL, { signal: ctrl.signal });
+          clearTimeout(t);
+          if (!res.ok) throw new Error('Network error');
+          const fresh = await res.json();
+          storageSet(CONFIG.STORAGE_KEYS.CATALOG, fresh);
+          normalizeCatalog(fresh);
+          STATE.loading = false;
+          STATE.error = null;
+          renderApp();
+        } catch (_) {
+          if (!cached) {
+            STATE.loading = false;
+            STATE.error = 'Could not load catalog. Check connection and retry.';
+            renderApp();
+          }
+        }
+      }
+
+      function seedPolls() {
+        if (!STATE.polls.length) {
+          STATE.polls = [
+            {
+              id: 'p1',
+              question: 'Next big series marathon?',
+              options: [
+                { id: 'a', text: 'Hero of Darkness', votes: 24 },
+                { id: 'b', text: 'Sovereign of the Three Realms', votes: 31 }
+              ],
+              voted: null
+            }
+          ];
+          storageSet(CONFIG.STORAGE_KEYS.POLLS, STATE.polls);
+        }
+      }
+
+      function askAria(text) {
+        const q = cleanStr(text);
+        if (!q) return;
+        STATE.ariaMessages.push({ role: 'user', text: q });
+        const lower = q.toLowerCase();
+        if (lower.includes('quiz')) {
+          const s = STATE.series[0] || { title: 'Hero of Darkness', channel_id: 'c3' };
+          const ch = STATE.channelMap.get(s.channel_id);
+          STATE.ariaQuiz = {
+            question: `Which channel publishes "${s.title}"?`,
+            options: ['Art Explainer', 'ART Billionaire', 'RRT world'],
+            answer: ch ? ch.name : 'RRT world'
+          };
+          STATE.ariaMessages.push({ role: 'aria', text: 'Here is a quick trivia question (+20 XP):' });
+        } else {
+          const hits = STATE.series.filter(x => x.title.toLowerCase().includes(lower) || x.genre.toLowerCase().includes(lower)).slice(0, 2);
+          const picks = hits.length ? hits : STATE.series.slice(0, 2);
+          const names = picks.map(x => x.title).join(', ');
+          STATE.ariaMessages.push({ role: 'aria', text: picks.length ? `Recommended: ${names}` : 'Ask me for novel recommendations or say "quiz".' });
+        }
+        renderApp();
+      }
+
+      function parseHash() {
+        const raw = window.location.hash.replace(/^#\/?/, '');
+        if (!raw) return { name: 'home', params: {} };
+        const [head, arg1] = raw.split('/').map(decodeURIComponent);
+        if (head === 'series' && arg1) return { name: 'series', params: { seriesId: arg1 } };
+        if (head === 'player' && arg1) return { name: 'player', params: { episodeId: arg1 } };
+        if (['discover', 'league', 'community', 'support'].includes(head)) return { name: head, params: {} };
+        return { name: 'home', params: {} };
+      }
+
+      function navigate(name, params = {}, options = {}) {
+        if (STATE.route.name === 'home' && name !== 'home') STATE.homeScrollY = window.scrollY || 0;
+        let hash = '#/';
+        if (name === 'series' && params.seriesId) hash = `#/series/${encodeURIComponent(params.seriesId)}`;
+        else if (name === 'player' && params.episodeId) hash = `#/player/${encodeURIComponent(params.episodeId)}`;
+        else if (name !== 'home') hash = `#/${name}`;
+        if (window.location.hash !== hash) {
+          if (options.replace) window.history.replaceState(null, '', hash);
+          else { window.location.hash = hash; return; }
+        }
+        STATE.route = { name, params };
+        renderApp();
+      }
+
+      const ICONS = {
+        play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>',
+        info: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+        home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        trophy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>',
+        users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        bookmark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+        bookmarkFilled: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+        clock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>',
+        external: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+      };
+
+      function renderEpisodeCard(ep, showProgress = false) {
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const ch = ser ? STATE.channelMap.get(ser.channel_id) : null;
+        const thumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+        const pct = showProgress ? (STATE.watched[ep.episode_id] ? 100 : 35) : 0;
+
+        return `
+          <button type="button" class="ep-card" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">
+            <div class="ep-thumb-wrap">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(ep.title)}" loading="lazy" />` : `<div class="thumb-placeholder">🎬</div>`}
+              ${isEpisodeNew(ep.date) ? `<span class="badge-new">NEW</span>` : ''}
+              ${ep.part ? `<span class="badge-part-pill">${escapeHtml(formatPartLabel(ep.part))}</span>` : ''}
+              ${ep.duration ? `<span class="badge-duration">${escapeHtml(ep.duration)}</span>` : ''}
+              ${pct > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
+            </div>
+            <div class="ep-card-body">
+              <p class="ep-card-title">${escapeHtml(ep.title)}</p>
+              <p class="ep-card-sub">${escapeHtml(ser ? `${ser.title}${ch ? ' • ' + ch.name : ''}` : '')}</p>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderShortCard(ep) {
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const thumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+        return `
+          <button type="button" class="short-card" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">
+            <div class="short-thumb-wrap">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(ep.title)}" loading="lazy" />` : `<div class="thumb-placeholder">⚡</div>`}
+              <span class="badge-short">SHORT</span>
+              ${ep.duration ? `<span class="badge-duration">${escapeHtml(ep.duration)}</span>` : ''}
+            </div>
+            <div class="ep-card-body">
+              <p class="ep-card-title">${escapeHtml(ep.title)}</p>
+              <p class="ep-card-sub">${escapeHtml(ser ? ser.title : '')}</p>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderPosterCard(ser) {
+        const cover = getSeriesCoverInfo(ser);
+        const eps = STATE.episodesBySeries.get(ser.series_id) || [];
+        return `
+          <button type="button" class="poster-card" data-action="open-series" data-series-id="${escapeHtml(ser.series_id)}">
+            <div class="poster-wrap">
+              ${cover.type === 'image'
+                ? `<img src="${escapeHtml(cover.value)}" alt="${escapeHtml(ser.title)}" loading="lazy" />`
+                : `<div class="poster-emoji-cover"><span class="poster-emoji-icon">${escapeHtml(cover.value)}</span><span class="poster-emoji-label">${escapeHtml(ser.title)}</span></div>`
+              }
+              ${ser.status ? `<span class="poster-status-badge">${escapeHtml(ser.status)}</span>` : ''}
+              <div class="poster-ep-count">${escapeHtml(pluralize(eps.length, 'episode'))}</div>
+            </div>
+            <p class="poster-title">${escapeHtml(ser.title)}</p>
+            ${ser.genre ? `<p class="poster-genre">${escapeHtml(ser.genre)}</p>` : ''}
+          </button>
+        `;
+      }
+
+      function renderEpisodeRow(ep, isCurrent = false) {
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const thumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+        const isWatched = !!STATE.watched[ep.episode_id];
+        const isWL = STATE.watchLater.includes(ep.episode_id);
+
+        return `
+          <div class="episode-row-card ${isCurrent ? 'active-playing' : ''}" ${isCurrent ? 'id="current-playing-row"' : ''}>
+            <button type="button" class="episode-row-main" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">
+              <div class="episode-row-thumb">
+                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="" loading="lazy" />` : `<div class="thumb-placeholder">🎬</div>`}
+                ${ep.duration ? `<span class="badge-duration">${escapeHtml(ep.duration)}</span>` : ''}
+                ${isWatched ? `<div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>` : ''}
+              </div>
+              <div class="episode-row-info">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="episode-part-label">${isCurrent ? '▶ PLAYING • ' : ''}${escapeHtml(formatPartLabel(ep.part))}</span>
+                  ${isWatched && !isCurrent ? `<span class="watched-pill">✓ Watched</span>` : ''}
+                </div>
+                <p class="episode-row-title">${escapeHtml(ep.title)}</p>
+              </div>
+            </button>
+            <button type="button" class="row-quick-btn ${isWL ? 'saved' : ''}" data-action="toggle-watchlater" data-episode-id="${escapeHtml(ep.episode_id)}" aria-label="Watch Later">
+              ${ICONS.clock}
+            </button>
+          </div>
+        `;
+      }
+
+      function renderHeader(titleText = null) {
+        return `
+          <header class="top-header">
+            <div class="top-bar">
+              ${titleText ? `
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="icon-btn" data-action="go-back" aria-label="Back">${ICONS.back}</button>
+                  <h1 class="rail-title">${escapeHtml(titleText)}</h1>
+                </div>
+              ` : `
+                <div class="brand">
+                  <div class="brand-mark">${ICONS.play}</div>
+                  <span class="brand-title">${escapeHtml(CONFIG.APP_NAME)}</span>
+                </div>
+              `}
+              <button type="button" class="xp-pill">${STATE.profile.xp} XP</button>
+            </div>
+          </header>
+        `;
+      }
+
+
+      let arcadeInterval = null;
+
+      const MINI_GAMES = [
+        { id: 'tap_rush', name: 'Tap Rush', sub: '10s fast tap', icon: '⚡' },
+        { id: 'orb_hunt', name: 'Spirit Orb', sub: 'Catch glowing orbs', icon: '🔮' },
+        { id: 'trivia_sprint', name: 'Novel Sprint', sub: 'Quick story quiz', icon: '🧠' },
+        { id: 'lucky_roll', name: 'Fortune Roll', sub: 'Instant XP roll', icon: '🎲' },
+        { id: 'seq_memory', name: 'Memory Pads', sub: 'Repeat sequence', icon: '🧩' }
+      ];
+
+      function stopArcadeTimer() {
+        if (arcadeInterval) { clearInterval(arcadeInterval); arcadeInterval = null; }
+      }
+
+      function closeGameModal() {
+        stopArcadeTimer();
+        STATE.activeGameId = null;
+        STATE.gameQuizItem = null;
+        STATE.gameMemLock = false;
+        renderApp();
+      }
+
+      function startMiniGame(gameId) {
+        stopArcadeTimer();
+        STATE.activeGameId = gameId;
+        STATE.gameScore = 0;
+        STATE.gameUserSeq = [];
+        STATE.gameQuizItem = null;
+
+        if (gameId === 'tap_rush') {
+          STATE.gameTimerSec = 10;
+          STATE.gameStatusText = 'Tap the Spirit Core as fast as you can!';
+          renderApp();
+          arcadeInterval = setInterval(() => {
+            STATE.gameTimerSec -= 1;
+            if (STATE.gameTimerSec <= 0) {
+              stopArcadeTimer();
+              const earned = Math.min(40, Math.max(5, Math.floor(STATE.gameScore / 2)));
+              awardXp(earned, `Tap Rush (${STATE.gameScore} taps)`);
+              STATE.gameStatusText = `Time up! ${STATE.gameScore} taps • +${earned} XP`;
+            }
+            renderApp();
+          }, 1000);
+        } else if (gameId === 'orb_hunt') {
+          STATE.gameTimerSec = 12;
+          STATE.gameStatusText = 'Tap the target orb color before time runs out!';
+          renderApp();
+          arcadeInterval = setInterval(() => {
+            STATE.gameTimerSec -= 1;
+            if (STATE.gameTimerSec <= 0) {
+              stopArcadeTimer();
+              const earned = Math.min(45, STATE.gameScore * 5);
+              if (earned > 0) awardXp(earned, `Spirit Orb (${STATE.gameScore} hits)`);
+              STATE.gameStatusText = `Finished! Score: ${STATE.gameScore}`;
+            }
+            renderApp();
+          }, 1000);
+        } else if (gameId === 'trivia_sprint') {
+          const sample = STATE.series[Math.floor(Math.random() * Math.max(1, STATE.series.length))];
+          const ch = sample ? STATE.channelMap.get(sample.channel_id) : null;
+          STATE.gameQuizItem = {
+            q: sample ? `Which channel features "${sample.title}"?` : 'Which channel is RRT world?',
+            options: ['Art Explainer', 'ART Billionaire', 'RRT world'],
+            ans: ch ? ch.name : 'RRT world'
+          };
+          STATE.gameStatusText = 'Pick the right answer for +20 XP';
+          renderApp();
+        } else if (gameId === 'lucky_roll') {
+          const roll = Math.floor(Math.random() * 6) + 1;
+          const xp = roll >= 5 ? 25 : (roll >= 3 ? 15 : 10);
+          STATE.gameScore = roll;
+          STATE.gameStatusText = `You rolled ${roll}! Won +${xp} XP`;
+          awardXp(xp, `Fortune Roll (${roll})`);
+          renderApp();
+        } else if (gameId === 'seq_memory') {
+          const pads = [0, 1, 2, 3];
+          STATE.gameSequence = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, 3);
+          STATE.gameUserSeq = [];
+          STATE.gameStatusText = `Watch order: Pad ${STATE.gameSequence.map(n => n + 1).join(' → ')}`;
+          renderApp();
+        }
+      }
+
+      function renderGameModal() {
+        const gid = STATE.activeGameId;
+        if (!gid) return '';
+        const meta = MINI_GAMES.find(g => g.id === gid) || { name: 'Mini Game', icon: '🎮' };
+
+        let arenaHtml = '';
+        if (gid === 'tap_rush') {
+          arenaHtml = `
+            <div style="font-size:0.8rem;color:var(--neon-cyan);font-weight:800;">Time Left: ${STATE.gameTimerSec}s • Taps: ${STATE.gameScore}</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">${escapeHtml(STATE.gameStatusText)}</div>
+            ${STATE.gameTimerSec > 0 ? `
+              <button type="button" class="btn-accent" style="min-height:64px;padding:0 28px;font-size:1rem;border-radius:16px;" data-action="game-tap">⚡ TAP NOW</button>
+            ` : `
+              <button type="button" class="btn-primary-white" data-action="start-game" data-game="tap_rush">Play Again</button>
+            `}
+          `;
+        } else if (gid === 'orb_hunt') {
+          const colors = ['🔮', '🔥', '⚡', '💎'];
+          const targetEmoji = colors[STATE.gameScore % colors.length];
+          arenaHtml = `
+            <div style="font-size:0.8rem;color:var(--neon-lime);font-weight:800;">Time: ${STATE.gameTimerSec}s • Hits: ${STATE.gameScore}</div>
+            <div style="font-size:0.84rem;">Tap: <strong style="font-size:1.2rem;">${targetEmoji}</strong></div>
+            ${STATE.gameTimerSec > 0 ? `
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                ${colors.map(em => `<button type="button" class="icon-btn" style="width:52px;height:52px;font-size:1.4rem;" data-action="game-orb" data-em="${em}" data-target="${targetEmoji}">${em}</button>`).join('')}
+              </div>
+            ` : `
+              <button type="button" class="btn-primary-white" data-action="start-game" data-game="orb_hunt">Play Again</button>
+            `}
+          `;
+        } else if (gid === 'trivia_sprint') {
+          arenaHtml = `
+            <div style="font-size:0.88rem;font-weight:700;">${escapeHtml(STATE.gameQuizItem ? STATE.gameQuizItem.q : STATE.gameStatusText)}</div>
+            ${STATE.gameQuizItem ? `
+              <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+                ${STATE.gameQuizItem.options.map(op => `<button type="button" class="poll-opt" data-action="game-quiz-pick" data-pick="${escapeHtml(op)}"><span>${escapeHtml(op)}</span></button>`).join('')}
+              </div>
+            ` : `
+              <div style="font-size:0.86rem;color:var(--neon-lime);font-weight:700;">${escapeHtml(STATE.gameStatusText)}</div>
+              <button type="button" class="btn-primary-white" data-action="start-game" data-game="trivia_sprint">Next Question</button>
+            `}
+          `;
+        } else if (gid === 'lucky_roll') {
+          arenaHtml = `
+            <div style="font-size:2.4rem;">🎲 ${STATE.gameScore}</div>
+            <div style="font-size:0.88rem;font-weight:700;color:var(--neon-lime);">${escapeHtml(STATE.gameStatusText)}</div>
+            <button type="button" class="btn-accent" data-action="start-game" data-game="lucky_roll">Roll Again</button>
+          `;
+        } else if (gid === 'seq_memory') {
+          arenaHtml = `
+            <div style="font-size:0.82rem;color:var(--accent-text);font-weight:700;">${escapeHtml(STATE.gameStatusText)}</div>
+            <div class="mem-grid">
+              ${[0, 1, 2, 3].map(idx => `<button type="button" class="mem-pad" data-action="game-mem-pad" data-pad="${idx}">Pad ${idx + 1}</button>`).join('')}
+            </div>
+            <button type="button" class="sort-btn" data-action="start-game" data-game="seq_memory">New Pattern</button>
+          `;
+        }
+
+        return `
+          <div class="game-overlay">
+            <div class="game-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h2 class="rail-title">${escapeHtml(meta.icon)} ${escapeHtml(meta.name)}</h2>
+                <button type="button" class="sort-btn" data-action="close-game">Close</button>
+              </div>
+              <div class="game-arena">${arenaHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHomeView() {
+        if (STATE.loading) return `${renderHeader()}<div class="state-box"><p class="state-desc">Loading catalog...</p></div>`;
+        if (STATE.error) return `${renderHeader()}<div class="state-box"><p class="state-desc">${escapeHtml(STATE.error)}</p><button type="button" class="btn-accent" data-action="retry-fetch">Retry</button></div>`;
+
+        const chFilter = STATE.activeChannelFilter;
+        const gFilter = STATE.activeGenreFilter;
+        const filteredSeries = STATE.series.filter(s => {
+          if (chFilter !== 'all' && s.channel_id !== chFilter) return false;
+          if (gFilter !== 'all' && !s.genre.toLowerCase().split(',').map(x => x.trim()).includes(gFilter.toLowerCase())) return false;
+          return true;
+        });
+        const fSerIds = new Set(filteredSeries.map(s => s.series_id));
+        const fEps = STATE.episodes.filter(e => fSerIds.has(e.series_id));
+        const fullEps = fEps.filter(e => !isShortVideo(e));
+        const shortEps = fEps.filter(e => isShortVideo(e));
+        const latestEps = [...(fullEps.length ? fullEps : fEps)].reverse();
+        const heroEps = latestEps.slice(0, CONFIG.HERO_MAX_ITEMS);
+        const genres = Array.from(new Set(STATE.series.flatMap(s => s.genre ? s.genre.split(',').map(x => x.trim()).filter(Boolean) : [])));
+        const continueEps = STATE.history.map(h => STATE.episodes.find(e => e.episode_id === h.episode_id)).filter(e => e && (chFilter === 'all' || fSerIds.has(e.series_id)));
+        const wlEps = STATE.watchLater.map(id => STATE.episodes.find(e => e.episode_id === id)).filter(e => e && (chFilter === 'all' || fSerIds.has(e.series_id)));
+
+        return `
+          <div>
+            <header class="top-header">
+              <div class="top-bar">
+                <div class="brand">
+                  <div class="brand-mark">${ICONS.play}</div>
+                  <span class="brand-title">${escapeHtml(CONFIG.APP_NAME)}</span>
+                </div>
+                <button type="button" class="xp-pill">${STATE.profile.xp} XP</button>
+              </div>
+              <div class="chips-strip">
+                <button type="button" class="chip ${chFilter === 'all' ? 'active' : ''}" data-action="filter-channel" data-channel-id="all">All</button>
+                ${STATE.channels.map(c => `<button type="button" class="chip ${chFilter === c.channel_id ? 'active' : ''}" data-action="filter-channel" data-channel-id="${escapeHtml(c.channel_id)}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</button>`).join('')}
+              </div>
+              ${genres.length ? `
+                <div class="chips-strip" style="padding-top:0;">
+                  <button type="button" class="chip ${gFilter === 'all' ? 'active' : ''}" data-action="filter-genre" data-genre="all">All Genres</button>
+                  ${genres.map(g => `<button type="button" class="chip ${gFilter.toLowerCase() === g.toLowerCase() ? 'active' : ''}" data-action="filter-genre" data-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('')}
+                </div>
+              ` : ''}
+            </header>
+
+            ${heroEps.length ? `
+              <section class="hero-section">
+                <div class="hero-track" id="hero-track">
+                  ${heroEps.map((ep, i) => {
+                    const ser = STATE.seriesMap.get(ep.series_id);
+                    const ch = ser ? STATE.channelMap.get(ser.channel_id) : null;
+                    const thumb = getYouTubeThumb(ep.youtube_url) || (ser && isImageUrl(ser.cover) ? ser.cover : '');
+                    const cov = getSeriesCoverInfo(ser);
+                    return `
+                      <article class="hero-slide">
+                        ${thumb ? `<img class="hero-bg" src="${escapeHtml(thumb)}" alt="" loading="${i === 0 ? 'eager' : 'lazy'}" />` : `<div class="hero-fallback-bg">${escapeHtml(cov.value)}</div>`}
+                        <div class="hero-scrim"></div>
+                        <div class="hero-content">
+                          <div class="hero-eyebrow">${isEpisodeNew(ep.date) ? '🔥 NEW' : '✨ FEATURED'} ${ep.part ? `• ${escapeHtml(formatPartLabel(ep.part))}` : ''}</div>
+                          <h1 class="hero-title">${escapeHtml(ser ? ser.title : ep.title)}</h1>
+                          <p class="hero-meta"><span>${escapeHtml(ep.title)}</span>${ch ? `<span>• ${escapeHtml(ch.name)}</span>` : ''}</p>
+                          <div class="hero-actions">
+                            <button type="button" class="btn-primary-white" data-action="play-episode" data-episode-id="${escapeHtml(ep.episode_id)}">${ICONS.play} Play</button>
+                            ${ser ? `<button type="button" class="btn-glass" data-action="open-series" data-series-id="${escapeHtml(ser.series_id)}">${ICONS.info} Details</button>` : ''}
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+                ${heroEps.length > 1 ? `<div class="hero-dots">${heroEps.map((_, i) => `<button type="button" class="hero-dot ${i === STATE.heroIndex ? 'active' : ''}" data-action="hero-dot" data-index="${i}"></button>`).join('')}</div>` : ''}
+              </section>
+            ` : ''}
+
+            
+            <section class="arcade-strip">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h2 class="rail-title" style="font-size:1.05rem;">🎮 Mini Games Arcade</h2>
+                <span class="xp-pill">Play &amp; Earn XP</span>
+              </div>
+              <div class="arcade-grid">
+                ${MINI_GAMES.map(g => `
+                  <button type="button" class="arcade-game-btn" data-action="start-game" data-game="${escapeHtml(g.id)}">
+                    <span class="arcade-icon">${escapeHtml(g.icon)}</span>
+                    <span class="arcade-name">${escapeHtml(g.name)}</span>
+                    <span class="arcade-sub">${escapeHtml(g.sub)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            ${continueEps.length ? `<section class="rail-section"><div class="rail-header"><h2 class="rail-title">Continue Watching</h2></div><div class="rail-scroll">${continueEps.map(e => renderEpisodeCard(e, true)).join('')}</div></section>` : ''}
+            ${wlEps.length ? `<section class="rail-section"><div class="rail-header"><h2 class="rail-title">Watch Later <span class="rail-badge-count">${wlEps.length}</span></h2></div><div class="rail-scroll">${wlEps.map(e => renderEpisodeCard(e)).join('')}</div></section>` : ''}
+            ${latestEps.length ? `<section class="rail-section"><div class="rail-header"><h2 class="rail-title">New Episodes</h2></div><div class="rail-scroll">${latestEps.slice(0, 15).map(e => renderEpisodeCard(e)).join('')}</div></section>` : ''}
+            ${shortEps.length ? `<section class="rail-section"><div class="rail-header"><h2 class="rail-title">⚡ Shorts</h2></div><div class="rail-scroll">${[...shortEps].reverse().slice(0, 12).map(renderShortCard).join('')}</div></section>` : ''}
+
+            ${(chFilter === 'all' ? STATE.channels : STATE.channels.filter(c => c.channel_id === chFilter)).map(ch => {
+              const list = filteredSeries.filter(s => s.channel_id === ch.channel_id);
+              if (!list.length) return '';
+              return `
+                <section class="rail-section">
+                  <div class="rail-header">
+                    <h2 class="rail-title"><span>${escapeHtml(ch.icon)}</span><span>${escapeHtml(ch.name)}</span><span class="rail-badge-count">${list.length}</span></h2>
+                    ${ch.telegram_link ? `<button type="button" class="rail-link" data-action="open-external" data-url="${escapeHtml(ch.telegram_link)}">Join &rsaquo;</button>` : ''}
+                  </div>
+                  <div class="rail-scroll">${list.map(renderPosterCard).join('')}</div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      /* TAB 2 UI: Interest Pill Matrix + Search + My List */
+      function renderDiscoverView() {
+        const q = cleanStr(STATE.searchQuery).toLowerCase();
+        const genres = Array.from(new Set(STATE.series.flatMap(s => s.genre ? s.genre.split(',').map(x => x.trim()).filter(Boolean) : [])));
+        const saved = STATE.myList.map(id => STATE.seriesMap.get(id)).filter(Boolean);
+        const matches = STATE.series.filter(s => {
+          if (STATE.searchChannel !== 'all' && s.channel_id !== STATE.searchChannel) return false;
+          if (!q) return false;
+          return s.title.toLowerCase().includes(q) || s.genre.toLowerCase().includes(q);
+        });
+
+        return `
+          <div>
+            <header class="top-header">
+              <div class="top-bar"><h1 class="rail-title">Discover</h1></div>
+              <div style="padding:0 var(--space-lg) 12px;display:flex;gap:8px;">
+                <div class="search-input-wrap" style="flex:1;">
+                  <input id="discover-search" class="search-input" type="search" placeholder="Search series or genre..." value="${escapeHtml(STATE.searchQuery)}" />
+                </div>
+                <select class="filter-select" style="width:130px;" data-filter="searchChannel">
+                  <option value="all">All Channels</option>
+                  ${STATE.channels.map(c => `<option value="${escapeHtml(c.channel_id)}" ${STATE.searchChannel === c.channel_id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+            </header>
+
+            <div class="page-body">
+              ${genres.length ? `
+                <h2 class="rail-title" style="margin-bottom:10px;">Quick Interests</h2>
+                <div class="interest-matrix">
+                  ${genres.map(g => `<button type="button" class="interest-pill ${q === g.toLowerCase() ? 'picked' : ''}" data-action="pick-interest" data-val="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('')}
+                </div>
+              ` : ''}
+
+              ${q ? `
+                <h2 class="rail-title" style="margin-bottom:12px;">Search Results (${matches.length})</h2>
+                ${matches.length ? `<div class="grid-2col" style="margin-bottom:24px;">${matches.map(renderPosterCard).join('')}</div>` : `<p class="state-desc">No series found.</p>`}
+              ` : ''}
+
+              <h2 class="rail-title" style="margin-bottom:12px;">My List (${saved.length})</h2>
+              ${saved.length ? `<div class="grid-2col">${saved.map(renderPosterCard).join('')}</div>` : `<div class="state-box"><p class="state-desc">Tap My List on any series to save it here.</p></div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      /* TAB 3 UI: Bento 4-Tile Stats + Separate Leaderboards */
+      function renderLeagueView() {
+        const tab = STATE.leagueTab;
+
+        return `
+          <div>
+            <header class="top-header">
+              <div class="top-bar"><h1 class="rail-title">🏆 League</h1></div>
+              <div class="chips-strip">
+                <button type="button" class="chip ${tab === 'stars' ? 'active' : ''}" data-action="league-tab" data-tab="stars">⭐ Star Reactions</button>
+                <button type="button" class="chip ${tab === 'crypto' ? 'active' : ''}" data-action="league-tab" data-tab="crypto">💎 Crypto Donations</button>
+                <button type="button" class="chip ${tab === 'channels' ? 'active' : ''}" data-action="league-tab" data-tab="channels">📡 Channels</button>
+              </div>
+            </header>
+
+            <div class="page-body">
+              <div class="bento-4">
+                <div class="bento-card-purple">
+                  <div style="font-size:0.68rem;color:var(--text-secondary);font-weight:700;">VERIFIED STARS</div>
+                  <div style="font-size:1.3rem;font-weight:800;color:var(--neon-amber);">282 ★</div>
+                </div>
+                <div class="bento-card-cyan">
+                  <div style="font-size:0.68rem;color:var(--text-secondary);font-weight:700;">EPISODES</div>
+                  <div style="font-size:1.3rem;font-weight:800;color:var(--neon-cyan);">${STATE.episodes.length}</div>
+                </div>
+                <div class="bento-card-lime">
+                  <div style="font-size:0.68rem;color:var(--text-secondary);font-weight:700;">CRYPTO DONORS</div>
+                  <div style="font-size:1.3rem;font-weight:800;color:var(--neon-lime);">${STATE.cryptoDonations.length}</div>
+                </div>
+                <div class="bento-card-rose">
+                  <div style="font-size:0.68rem;color:var(--text-secondary);font-weight:700;">CHANNELS</div>
+                  <div style="font-size:1.3rem;font-weight:800;color:var(--neon-rose);">${STATE.channels.length}</div>
+                </div>
+              </div>
+
+              ${tab === 'stars' ? `
+                <div class="chat-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong style="font-size:0.95rem;">Art Billionaire Explainer — Stars</strong>
+                    <span class="xp-pill">282 Stars</span>
+                  </div>
+                  ${STATE.artBillionaireStars.map((u, idx) => `
+                    <div class="row-item">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <strong style="width:24px;color:${idx === 0 ? 'var(--neon-amber)' : 'var(--text-muted)'};">#${idx + 1}</strong>
+                        <div class="avatar-dot">${escapeHtml(u.name[0].toUpperCase())}</div>
+                        <strong>${escapeHtml(u.name)}</strong>
+                      </div>
+                      <strong style="color:var(--accent-text);font-size:0.85rem;">${u.stars} Stars</strong>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : tab === 'crypto' ? `
+                <div class="chat-card">
+                  <strong style="font-size:0.95rem;">💎 Crypto Donations Leaderboard</strong>
+                  ${STATE.cryptoDonations.length === 0 ? `
+                    <div class="state-box" style="padding:24px 10px;">
+                      <p class="state-desc">Koi crypto donation aane par naam, amount aur network bhej dein—yahan add ho jayega.</p>
+                    </div>
+                  ` : [...STATE.cryptoDonations].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)).map((d, idx) => `
+                    <div class="row-item">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <strong>#${idx + 1}</strong>
+                        <div><strong>${escapeHtml(d.donor)}</strong><div style="font-size:0.7rem;color:var(--text-muted);">${escapeHtml(d.network)}</div></div>
+                      </div>
+                      <strong style="color:var(--accent-text);">${escapeHtml(String(d.amount))} ${escapeHtml(d.asset || 'USDT')}</strong>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                ${STATE.channels.map((ch, idx) => {
+                  const sCount = STATE.series.filter(s => s.channel_id === ch.channel_id).length;
+                  const sIds = new Set(STATE.series.filter(s => s.channel_id === ch.channel_id).map(s => s.series_id));
+                  const eCount = STATE.episodes.filter(e => sIds.has(e.series_id)).length;
+                  return `
+                    <div class="chat-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                      <div>
+                        <div style="font-weight:700;">#${idx + 1} ${escapeHtml(ch.icon)} ${escapeHtml(ch.name)}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);">${sCount} Series • ${eCount} Episodes</div>
+                      </div>
+                      ${ch.telegram_link ? `<button type="button" class="btn-accent" data-action="open-external" data-url="${escapeHtml(ch.telegram_link)}">Join</button>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      /* TAB 4 UI: Messaging Stream + Polls + ARIA AI */
+      function renderCommunityView() {
+        const tab = STATE.communityTab;
+        return `
+          <div>
+            <header class="top-header">
+              <div class="top-bar"><h1 class="rail-title">Community</h1></div>
+              <div class="chips-strip">
+                <button type="button" class="chip ${tab === 'chat' ? 'active' : ''}" data-action="comm-tab" data-tab="chat">💬 Discussion</button>
+                <button type="button" class="chip ${tab === 'polls' ? 'active' : ''}" data-action="comm-tab" data-tab="polls">📊 Polls</button>
+                <button type="button" class="chip ${tab === 'aria' ? 'active' : ''}" data-action="comm-tab" data-tab="aria">✨ ARIA AI</button>
+              </div>
+            </header>
+
+            <div class="page-body">
+              ${tab === 'chat' ? `
+                <div class="chat-card">
+                  <form id="comm-form" style="display:flex;gap:8px;">
+                    <input id="comm-input" class="form-input" type="text" placeholder="Write a message (+15 XP)..." required />
+                    <button type="submit" class="btn-accent">Send</button>
+                  </form>
+                </div>
+                ${STATE.comments.map(c => `
+                  <div class="chat-card" style="display:flex;gap:10px;align-items:flex-start;">
+                    <div class="avatar-dot">${escapeHtml((c.author || 'U')[0].toUpperCase())}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);">
+                        <strong style="color:var(--text-primary);">${escapeHtml(c.author)}</strong>
+                        <span>${escapeHtml(c.time)}</span>
+                      </div>
+                      <div style="font-size:0.86rem;margin-top:2px;">${escapeHtml(c.text)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              ` : tab === 'polls' ? `
+                ${STATE.polls.map(p => {
+                  const total = p.options.reduce((a, b) => a + b.votes, 0);
+                  return `
+                    <div class="chat-card">
+                      <strong style="font-size:0.95rem;">${escapeHtml(p.question)}</strong>
+                      ${p.options.map(o => {
+                        const pct = total ? Math.round((o.votes / total) * 100) : 0;
+                        return `
+                          <button type="button" class="poll-opt" data-action="vote-p" data-pid="${escapeHtml(p.id)}" data-oid="${escapeHtml(o.id)}">
+                            <span>${p.voted === o.id ? '✓ ' : ''}${escapeHtml(o.text)}</span>
+                            <span>${pct}% (${o.votes})</span>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  `;
+                }).join('')}
+              ` : `
+                <div class="chat-card">
+                  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                    <button type="button" class="chip" data-action="aria-q" data-q="Recommend dark fantasy novels">🔥 Dark Fantasy</button>
+                    <button type="button" class="chip" data-action="aria-q" data-q="Start a quiz">🎯 Trivia Quiz</button>
+                  </div>
+                  ${STATE.ariaQuiz ? `
+                    <div style="margin-bottom:12px;padding:10px;border-radius:10px;background:var(--accent-soft);">
+                      <div style="font-weight:700;font-size:0.85rem;margin-bottom:6px;">${escapeHtml(STATE.ariaQuiz.question)}</div>
+                      ${STATE.ariaQuiz.options.map(op => `<button type="button" class="poll-opt" data-action="ans-q" data-ans="${escapeHtml(op)}"><span>${escapeHtml(op)}</span></button>`).join('')}
+                    </div>
+                  ` : ''}
+                  ${STATE.ariaMessages.map(m => `<div class="chat-bubble ${m.role}">${escapeHtml(m.text)}</div>`).join('')}
+                  <form id="aria-form" style="display:flex;gap:8px;margin-top:10px;">
+                    <input id="aria-inp" class="form-input" type="text" placeholder="Ask ARIA..." required />
+                    <button type="submit" class="btn-accent">Ask</button>
+                  </form>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      /* TAB 5 UI: Clean Wallet Cards + Official Channels */
+      function renderSupportView() {
+        return `
+          <div>
+            ${renderHeader('Support & Donate')}
+            <div class="page-body">
+              ${CONFIG.DONATIONS.map(w => `
+                <div class="wallet-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="font-size:0.95rem;">${escapeHtml(w.label)}</strong>
+                    <button type="button" class="btn-accent" style="min-height:36px;padding:0 12px;font-size:0.75rem;" data-action="copy-addr" data-addr="${escapeHtml(w.address)}">Copy</button>
+                  </div>
+                  <div class="wallet-addr">${escapeHtml(w.address)}</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(w.meta)}</div>
+                </div>
+              `).join('')}
+
+              <h2 class="rail-title" style="margin:18px 0 10px;">Official Channels</h2>
+              ${STATE.channels.map(ch => `
+                <div class="wallet-card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;">
+                  <strong>${escapeHtml(ch.icon)} ${escapeHtml(ch.name)}</strong>
+                  ${ch.telegram_link ? `<button type="button" class="btn-glass" data-action="open-external" data-url="${escapeHtml(ch.telegram_link)}">Telegram</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSeriesView() {
+        const ser = STATE.seriesMap.get(STATE.route.params.seriesId);
+        if (!ser) return `${renderHeader('Series')}<div class="state-box"><p class="state-desc">Series not found.</p></div>`;
+        const ch = STATE.channelMap.get(ser.channel_id);
+        const cover = getSeriesCoverInfo(ser);
+        const eps = STATE.episodesBySeries.get(ser.series_id) || [];
+        const sorted = STATE.seriesSort === 'newest' ? [...eps].reverse() : [...eps];
+        const hist = STATE.history.find(h => h.series_id === ser.series_id);
+        const resumeEp = hist ? eps.find(e => e.episode_id === hist.episode_id) : null;
+        const primary = resumeEp || eps[0] || null;
+        const saved = STATE.myList.includes(ser.series_id);
+
+        return `
+          <div>
+            <section class="series-hero">
+              ${cover.type === 'image' ? `<img class="series-backdrop" src="${escapeHtml(cover.value)}" alt="" />` : ''}
+              <div class="series-hero-scrim"></div>
+              <div style="position:absolute;top:calc(var(--safe-top) + 8px);left:12px;z-index:5;">
+                <button type="button" class="icon-btn" style="background:rgba(0,0,0,0.55);" data-action="go-back">${ICONS.back}</button>
+              </div>
+              <div class="series-header-body">
+                <div class="series-poster-mini">
+                  ${cover.type === 'image' ? `<img src="${escapeHtml(cover.value)}" alt="" />` : `<div class="poster-emoji-cover"><span class="poster-emoji-icon">${escapeHtml(cover.value)}</span></div>`}
+                </div>
+                <div style="flex:1;min-width:0;">
+                  ${ch ? `<div style="font-size:0.72rem;font-weight:700;color:var(--accent-text);">${escapeHtml(ch.icon)} ${escapeHtml(ch.name)}</div>` : ''}
+                  <h1 class="series-title">${escapeHtml(ser.title)}</h1>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(pluralize(eps.length, 'episode'))}${ser.genre ? ` • ${escapeHtml(ser.genre)}` : ''}</div>
+                </div>
+              </div>
+            </section>
+
+            <div class="series-actions-bar">
+              ${primary ? `<button type="button" class="btn-primary-white" data-action="play-episode" data-episode-id="${escapeHtml(primary.episode_id)}">${ICONS.play} ${resumeEp ? `Resume ${formatPartLabel(resumeEp.part)}` : 'Play Part 1'}</button>` : ''}
+              <button type="button" class="btn-glass" data-action="toggle-mylist" data-series-id="${escapeHtml(ser.series_id)}">${saved ? ICONS.bookmarkFilled : ICONS.bookmark}<span>${saved ? 'Saved' : 'My List'}</span></button>
+            </div>
+
+            ${ser.intro ? `
+              <div class="series-intro-box">
+                <p class="series-intro-text ${STATE.introExpanded ? '' : 'clamped'}">${escapeHtml(ser.intro)}</p>
+                ${ser.intro.length > 130 ? `<button type="button" class="text-toggle-btn" data-action="toggle-intro">${STATE.introExpanded ? 'Show less' : 'Read more'}</button>` : ''}
+              </div>
+            ` : ''}
+
+            <div class="episodes-toolbar">
+              <h2 class="rail-title">Episodes (${eps.length})</h2>
+              ${eps.length > 1 ? `<button type="button" class="sort-btn" data-action="toggle-sort">${STATE.seriesSort === 'oldest' ? 'Part 1 First' : 'Newest First'}</button>` : ''}
+            </div>
+            <div class="episode-list">${sorted.map(e => renderEpisodeRow(e)).join('')}</div>
+          </div>
+        `;
+      }
+
+      function renderPlayerView() {
+        const ep = STATE.episodes.find(e => e.episode_id === STATE.route.params.episodeId);
+        if (!ep) return `${renderHeader('Player')}<div class="state-box"><p class="state-desc">Episode not found.</p></div>`;
+        const ser = STATE.seriesMap.get(ep.series_id);
+        const list = STATE.episodesBySeries.get(ep.series_id) || [ep];
+        const idx = list.findIndex(e => e.episode_id === ep.episode_id);
+        const prev = idx > 0 ? list[idx - 1] : null;
+        const next = (idx >= 0 && idx < list.length - 1) ? list[idx + 1] : null;
+        const vid = extractYouTubeId(ep.youtube_url);
+        const embed = vid ? `https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&playsinline=1&rel=0&modestbranding=1` : '';
+        const extUrl = cleanStr(ep.youtube_url) || (vid ? `https://www.youtube.com/watch?v=${vid}` : '');
+
+        return `
+          <div>
+            <div class="player-sticky-wrap">
+              <div class="player-aspect-box">
+                ${embed ? `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(ep.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` : `<div class="player-error-box"><strong>External Video</strong>${extUrl ? `<button type="button" class="btn-primary-white" data-action="open-external" data-url="${escapeHtml(extUrl)}">${ICONS.external} Open</button>` : ''}</div>`}
+              </div>
+            </div>
+            <div class="player-details">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                ${ser ? `<button type="button" class="player-series-link" data-action="open-series" data-series-id="${escapeHtml(ser.series_id)}">&lsaquo; ${escapeHtml(ser.title)}</button>` : '<span></span>'}
+                <button type="button" class="sort-btn" data-action="go-back">Close</button>
+              </div>
+              <h1 class="player-ep-title">${escapeHtml(ep.title)}</h1>
+              <div class="player-meta">${escapeHtml(formatPartLabel(ep.part))}${ep.duration ? ` • ${escapeHtml(ep.duration)}` : ''}</div>
+              <div class="player-controls-row">
+                <button type="button" class="btn-glass ${prev ? '' : 'btn-disabled'}" ${prev ? `data-action="play-episode" data-episode-id="${escapeHtml(prev.episode_id)}"` : 'disabled'}>&lsaquo; Previous</button>
+                <button type="button" class="btn-primary-white ${next ? '' : 'btn-disabled'}" ${next ? `data-action="play-episode" data-episode-id="${escapeHtml(next.episode_id)}"` : 'disabled'}>Next &rsaquo;</button>
+              </div>
+              ${extUrl ? `<div class="player-secondary-row"><button type="button" class="btn-glass" data-action="open-external" data-url="${escapeHtml(extUrl)}">${ICONS.external} Open in YouTube / Telegram</button></div>` : ''}
+            </div>
+            <div class="episodes-toolbar"><h2 class="rail-title">Episodes (${list.length})</h2></div>
+            <div class="episode-list">${list.map(e => renderEpisodeRow(e, e.episode_id === ep.episode_id)).join('')}</div>
+          </div>
+        `;
+      }
+
+      function renderBottomNav() {
+        if (STATE.route.name === 'player') return '';
+        const cur = STATE.route.name;
+        const tabs = [
+          { id: 'home', label: 'Home', icon: ICONS.home },
+          { id: 'discover', label: 'Discover', icon: ICONS.search },
+          { id: 'league', label: 'League', icon: ICONS.trophy },
+          { id: 'community', label: 'Community', icon: ICONS.users },
+          { id: 'support', label: 'Donate', icon: ICONS.heart }
+        ];
+        return `
+          <nav class="bottom-nav">
+            <div class="bottom-nav-inner">
+              ${tabs.map(t => `
+                <button type="button" class="nav-item ${cur === t.id ? 'active' : ''}" data-action="nav" data-route="${t.id}">
+                  <span class="nav-icon-pill">${t.icon}</span>
+                  <span>${t.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </nav>
+        `;
+      }
+
+      function setupHero() {
+        clearInterval(heroTimer);
+        const track = document.getElementById('hero-track');
+        if (!track) return;
+        const slides = track.querySelectorAll('.hero-slide');
+        if (slides.length <= 1) return;
+        heroTimer = setInterval(() => {
+          if (STATE.heroPaused || STATE.route.name !== 'home' || document.hidden) return;
+          STATE.heroIndex = (STATE.heroIndex + 1) % slides.length;
+          track.scrollTo({ left: STATE.heroIndex * track.clientWidth, behavior: 'smooth' });
+          document.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === STATE.heroIndex));
+        }, CONFIG.HERO_AUTOPLAY_MS);
+      }
+
+      function renderApp() {
+        const app = document.getElementById('app');
+        if (!app) return;
+        app.className = STATE.route.name === 'player' ? 'app-shell player-mode' : 'app-shell';
+        let view = '';
+        if (STATE.route.name === 'series') view = renderSeriesView();
+        else if (STATE.route.name === 'player') view = renderPlayerView();
+        else if (STATE.route.name === 'discover') view = renderDiscoverView();
+        else if (STATE.route.name === 'league') view = renderLeagueView();
+        else if (STATE.route.name === 'community') view = renderCommunityView();
+        else if (STATE.route.name === 'support') view = renderSupportView();
+        else view = renderHomeView();
+
+        app.innerHTML = view + renderGameModal() + renderBottomNav();
+        if (STATE.route.name === 'home') {
+          setupHero();
+          if (STATE.homeScrollY > 0) window.scrollTo(0, STATE.homeScrollY);
+        } else if (STATE.route.name === 'player') {
+          window.scrollTo(0, 0);
+        }
+      }
+
+      function bindEvents() {
+        document.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const act = btn.getAttribute('data-action');
+          if (act === 'nav') navigate(btn.getAttribute('data-route'));
+          else if (act === 'go-back') navigate('home', {}, { replace: true });
+          else if (act === 'open-series') navigate('series', { seriesId: btn.getAttribute('data-series-id') });
+          else if (act === 'play-episode') {
+            const ep = STATE.episodes.find(x => x.episode_id === btn.getAttribute('data-episode-id'));
+            if (ep) {
+              const first = !STATE.watched[ep.episode_id];
+              STATE.watched[ep.episode_id] = true;
+              storageSet(CONFIG.STORAGE_KEYS.WATCHED, STATE.watched);
+              const hist = STATE.history.filter(h => h.series_id !== ep.series_id);
+              hist.unshift({ series_id: ep.series_id, episode_id: ep.episode_id });
+              STATE.history = hist.slice(0, CONFIG.MAX_CONTINUE_ITEMS);
+              storageSet(CONFIG.STORAGE_KEYS.HISTORY, STATE.history);
+              if (first) awardXp(10, 'Episode Watched');
+              navigate('player', { episodeId: ep.episode_id });
+            }
+          }
+          else if (act === 'filter-channel') { STATE.activeChannelFilter = btn.getAttribute('data-channel-id'); renderApp(); }
+          else if (act === 'filter-genre') { STATE.activeGenreFilter = btn.getAttribute('data-genre'); renderApp(); }
+          else if (act === 'pick-interest') {
+            const val = btn.getAttribute('data-val') || '';
+            STATE.searchQuery = (STATE.searchQuery.toLowerCase() === val.toLowerCase()) ? '' : val;
+            renderApp();
+          }
+          else if (act === 'hero-dot') {
+            const idx = Number(btn.getAttribute('data-index')) || 0;
+            const track = document.getElementById('hero-track');
+            if (track) { STATE.heroIndex = idx; track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' }); }
+          }
+          else if (act === 'toggle-mylist') {
+            const id = btn.getAttribute('data-series-id');
+            const i = STATE.myList.indexOf(id);
+            if (i >= 0) { STATE.myList.splice(i, 1); showToast('Removed from My List'); }
+            else { STATE.myList.unshift(id); showToast('Saved to My List'); }
+            storageSet(CONFIG.STORAGE_KEYS.MY_LIST, STATE.myList);
+            renderApp();
+          }
+          else if (act === 'toggle-watchlater') {
+            const id = btn.getAttribute('data-episode-id');
+            const i = STATE.watchLater.indexOf(id);
+            if (i >= 0) { STATE.watchLater.splice(i, 1); showToast('Removed from Watch Later'); }
+            else { STATE.watchLater.unshift(id); showToast('Added to Watch Later'); }
+            storageSet(CONFIG.STORAGE_KEYS.WATCH_LATER, STATE.watchLater);
+            renderApp();
+          }
+          else if (act === 'league-tab') { STATE.leagueTab = btn.getAttribute('data-tab'); renderApp(); }
+          else if (act === 'comm-tab') { STATE.communityTab = btn.getAttribute('data-tab'); renderApp(); }
+          else if (act === 'vote-p') {
+            const p = STATE.polls.find(x => x.id === btn.getAttribute('data-pid'));
+            const oid = btn.getAttribute('data-oid');
+            if (p && p.voted !== oid) {
+              const opt = p.options.find(o => o.id === oid);
+              if (opt) opt.votes++;
+              p.voted = oid;
+              storageSet(CONFIG.STORAGE_KEYS.POLLS, STATE.polls);
+              awardXp(15, 'Poll Voted');
+              renderApp();
+            }
+          }
+          else if (act === 'aria-q') askAria(btn.getAttribute('data-q'));
+          else if (act === 'ans-q') {
+            if (!STATE.ariaQuiz) return;
+            const ans = btn.getAttribute('data-ans');
+            if (ans === STATE.ariaQuiz.answer) {
+              STATE.ariaMessages.push({ role: 'aria', text: `Correct! "${ans}" (+20 XP).` });
+              awardXp(20, 'Quiz Winner');
+            } else {
+              STATE.ariaMessages.push({ role: 'aria', text: `Answer was "${STATE.ariaQuiz.answer}".` });
+            }
+            STATE.ariaQuiz = null;
+            renderApp();
+          }
+          else if (act === 'toggle-intro') { STATE.introExpanded = !STATE.introExpanded; renderApp(); }
+          else if (act === 'toggle-sort') { STATE.seriesSort = STATE.seriesSort === 'oldest' ? 'newest' : 'oldest'; renderApp(); }
+          else if (act === 'open-external') openExternalUrl(btn.getAttribute('data-url'));
+          else if (act === 'copy-addr') {
+            const addr = cleanStr(btn.getAttribute('data-addr'));
+            if (addr && navigator.clipboard) navigator.clipboard.writeText(addr).catch(() => {});
+            showToast('Address copied');
+          }
+          
+          else if (act === 'start-game') startMiniGame(btn.getAttribute('data-game'));
+          else if (act === 'close-game') closeGameModal();
+          else if (act === 'game-tap') {
+            if (STATE.gameTimerSec > 0) { STATE.gameScore += 1; renderApp(); }
+          }
+          else if (act === 'game-orb') {
+            if (STATE.gameTimerSec > 0) {
+              if (btn.getAttribute('data-em') === btn.getAttribute('data-target')) { STATE.gameScore += 1; showToast('+1 Orb!'); }
+              renderApp();
+            }
+          }
+          else if (act === 'game-quiz-pick') {
+            if (!STATE.gameQuizItem) return;
+            const pick = btn.getAttribute('data-pick');
+            if (pick === STATE.gameQuizItem.ans) {
+              STATE.gameStatusText = `Correct! "${pick}" (+20 XP)`;
+              awardXp(20, 'Novel Sprint');
+            } else {
+              STATE.gameStatusText = `Answer: "${STATE.gameQuizItem.ans}"`;
+            }
+            STATE.gameQuizItem = null;
+            renderApp();
+          }
+          else if (act === 'game-mem-pad') {
+            const pad = Number(btn.getAttribute('data-pad'));
+            const expected = STATE.gameSequence[STATE.gameUserSeq.length];
+            if (pad === expected) {
+              STATE.gameUserSeq.push(pad);
+              if (STATE.gameUserSeq.length === STATE.gameSequence.length) {
+                awardXp(25, 'Memory Pads Master');
+                STATE.gameStatusText = 'Pattern cleared! +25 XP';
+                STATE.gameUserSeq = [];
+              } else {
+                STATE.gameStatusText = `Good (${STATE.gameUserSeq.length}/${STATE.gameSequence.length})...`;
+              }
+            } else {
+              STATE.gameUserSeq = [];
+              STATE.gameStatusText = 'Wrong pad! Try again.';
+            }
+            renderApp();
+          }
+
+          else if (act === 'retry-fetch') loadCatalog(true);
+        });
+
+        document.addEventListener('submit', (e) => {
+          if (!e.target) return;
+          if (e.target.id === 'comm-form') {
+            e.preventDefault();
+            const inp = document.getElementById('comm-input');
+            if (inp && cleanStr(inp.value)) {
+              STATE.comments.unshift({ author: STATE.profile.username, text: cleanStr(inp.value), time: 'Just now' });
+              storageSet(CONFIG.STORAGE_KEYS.COMMENTS, STATE.comments);
+              awardXp(15, 'Comment Posted');
+              renderApp();
+            }
+          } else if (e.target.id === 'aria-form') {
+            e.preventDefault();
+            const inp = document.getElementById('aria-inp');
+            if (inp && cleanStr(inp.value)) askAria(inp.value);
+          }
+        });
+
+        document.addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'discover-search') {
+            STATE.searchQuery = e.target.value;
+            renderApp();
+            const inp = document.getElementById('discover-search');
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          }
+        });
+
+        document.addEventListener('change', (e) => {
+          const fk = e.target && e.target.getAttribute('data-filter');
+          if (fk && Object.prototype.hasOwnProperty.call(STATE, fk)) { STATE[fk] = e.target.value; renderApp(); }
+        });
+
+        window.addEventListener('hashchange', () => { STATE.route = parseHash(); renderApp(); });
+      }
+
+      function init() {
+        const l = (k, t) => { const v = storageGet(k); if (v !== null) STATE[t] = v; };
+        l(CONFIG.STORAGE_KEYS.MY_LIST, 'myList');
+        l(CONFIG.STORAGE_KEYS.WATCH_LATER, 'watchLater');
+        l(CONFIG.STORAGE_KEYS.WATCHED, 'watched');
+        l(CONFIG.STORAGE_KEYS.HISTORY, 'history');
+        l(CONFIG.STORAGE_KEYS.COMMENTS, 'comments');
+        l(CONFIG.STORAGE_KEYS.POLLS, 'polls');
+        const prof = storageGet(CONFIG.STORAGE_KEYS.PROFILE);
+        if (prof && typeof prof === 'object') STATE.profile = { ...STATE.profile, ...prof };
+        seedPolls();
+
+        if (tg) {
+          try {
+            tg.ready(); tg.expand();
+            if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+            if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#07080f');
+            if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#07080f');
+            const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (u) {
+              STATE.profile.userId = String(u.id);
+              STATE.profile.username = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || STATE.profile.username;
+              STATE.profile.handle = u.username ? `@${u.username}` : STATE.profile.handle;
+            }
+          } catch (_) {}
+        }
+
+        STATE.route = parseHash();
+        bindEvents();
+        loadCatalog(false);
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>

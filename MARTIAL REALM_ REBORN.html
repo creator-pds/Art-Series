@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MARTIAL REALM: REBORN — Battle Royale</title>
+  <!-- Tailwind CSS for sleek responsive HUD and Lobby UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel for epic xianxia headings & Inter/Rajdhani for crisp gaming HUD -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #fbbf24;
+      --gold-glow: rgba(251, 191, 36, 0.55);
+      --cyan: #22d3ee;
+      --cyan-glow: rgba(34, 211, 238, 0.5);
+      --crimson: #ef4444;
+      --bg-dark: #070b14;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      touch-action: none;
+    }
+
+    .font-epic { font-family: 'Cinzel', serif; }
+    .font-hud { font-family: 'Rajdhani', sans-serif; }
+
+    /* Animated dark-gold/cyan backdrop gradient for Intro & Lobby */
+    .xianxia-bg {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.16), transparent 45%),
+        linear-gradient(135deg, #050811 0%, #0b1324 50%, #070b14 100%);
+    }
+
+    /* Glowing golden primary button (Garena/Tencent style) */
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #b45309 100%);
+      color: #0b0f19;
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.55), inset 0 1px 0 rgba(255,255,255,0.7);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.85), inset 0 1px 0 rgba(255,255,255,0.9);
+      transform: translateY(-2px) scale(1.02);
+    }
+    .btn-gold:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Glassmorphic sci-fi xianxia panel */
+    .panel-glass {
+      background: rgba(11, 19, 36, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(34, 211, 238, 0.06);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Subtle animated scanline shimmer */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(251, 191, 36, 0.4); }
+      50% { box-shadow: 0 0 34px rgba(251, 191, 36, 0.85); }
+    }
+    .pulse-gold { animation: pulseGlow 2.4s infinite ease-in-out; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.5s ease-in-out infinite; }
+
+    /* Virtual Joystick Styling */
+    #joystick-base {
+      width: 118px;
+      height: 118px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 2px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.2), inset 0 0 16px rgba(0, 0, 0, 0.5);
+      position: relative;
+      touch-action: none;
+    }
+    #joystick-knob {
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #67e8f9, #0891b2);
+      border: 2px solid #cffafe;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.75);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* Action Buttons (Mobile / Touch & Click) */
+    .action-btn {
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      transition: transform 0.08s ease, filter 0.1s ease;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .action-btn:active {
+      transform: scale(0.91);
+      filter: brightness(1.2);
+    }
+
+    /* Canvas covers full screen */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Kill feed slide animation */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .kill-item {
+      animation: slideInRight 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="w-full h-full relative overflow-hidden">
+
+  <!-- Background particle canvas shared by Intro & Lobby -->
+  <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Main Game Canvas -->
+  <canvas id="game-canvas" class="fixed inset-0 w-full h-full z-10 hidden"></canvas>
+
+  <!-- =========================================================
+       1. CINEMATIC STORY INTRO OVERLAY
+       ========================================================= -->
+  <section id="intro-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-center p-4 sm:p-8 xianxia-bg">
+    <div class="max-w-2xl w-full panel-glass rounded-2xl p-6 sm:p-10 text-center relative overflow-hidden border-amber-400/40">
+      <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-hud tracking-widest uppercase mb-4">
+        Parallel World Chronicles • Prologue
+      </div>
+
+      <h1 class="font-epic text-3xl sm:text-5xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600 drop-shadow mb-6">
+        MARTIAL REALM:<br />REBORN
+      </h1>
+
+      <div class="h-28 sm:h-24 flex items-center justify-center mb-6">
+        <p id="story-text" class="text-slate-200 text-sm sm:text-lg leading-relaxed font-medium tracking-wide"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-skip-intro" class="btn-gold rounded-xl px-8 py-3 font-epic font-black tracking-widest text-sm sm:text-base w-full sm:w-auto">
+          ENTER LOBBY
+        </button>
+        <button id="btn-toggle-audio-intro" class="px-5 py-3 rounded-xl border border-slate-600 bg-slate-900/70 text-slate-300 hover:border-cyan-400 hover:text-cyan-300 text-xs font-hud tracking-widest uppercase w-full sm:w-auto transition">
+          🔊 Sound: ON
+        </button>
+      </div>
+    </div>
+    <p class="mt-4 text-xs text-slate-400 tracking-widest uppercase font-hud">
+      Garena / Tencent Style Web Battle Royale • Prototype v1.0
+    </p>
+  </section>
+
+  <!-- =========================================================
+       2. LOBBY SCREEN (Teng Profile + Loadout + Start Drop)
+       ========================================================= -->
+  <section id="lobby-screen" class="fixed inset-0 z-30 hidden flex-col justify-between p-4 sm:p-6 xianxia-bg overflow-y-auto">
+    <!-- Top Lobby Bar -->
+    <div class="flex items-center justify-between gap-3 w-full max-w-6xl mx-auto">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 border border-amber-200 flex items-center justify-center font-epic font-black text-slate-950 shadow-lg">
+          T
+        </div>
+        <div>
+          <h2 class="font-epic text-lg sm:text-2xl font-black text-amber-300 leading-none tracking-wider">MARTIAL REALM: REBORN</h2>
+          <p class="text-[11px] sm:text-xs font-hud text-cyan-300 tracking-widest uppercase">Parallel Academy District • Season 1</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-audio-lobby" class="panel-glass px-3 py-2 rounded-xl text-xs font-hud tracking-wider text-slate-200 hover:border-cyan-400 transition">
+          🔊 ON
+        </button>
+        <button id="btn-replay-intro" class="panel-glass px-3 py-2 rounded-xl text-xs font-hud tracking-wider text-amber-300 hover:border-amber-400 transition hidden sm:inline-block">
+          STORY
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Lobby Showcase -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full max-w-6xl mx-auto my-auto py-4">
+      <!-- Left: Teng Profile Card -->
+      <div class="panel-glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-hud uppercase tracking-widest text-cyan-300">Fighter Profile</span>
+            <span id="lobby-rank-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-hud font-bold uppercase">
+              Apprentice
+            </span>
+          </div>
+          <h3 class="font-epic text-2xl font-black text-white">WANG TENG</h3>
+          <p class="text-xs text-slate-400 mt-1">Reborn Martial prodigy. Master of the Attribute Orbs.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-xl bg-slate-900/75 border border-slate-700/70 p-3">
+            <div class="text-[10px] font-hud uppercase text-slate-400 tracking-wider">Best Power</div>
+            <div id="lobby-power" class="font-hud text-xl font-bold text-amber-300">120</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-slate-700/70 p-3">
+            <div class="text-[10px] font-hud uppercase text-slate-400 tracking-wider">Booyah Wins</div>
+            <div id="lobby-wins" class="font-hud text-xl font-bold text-cyan-300">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-slate-700/70 p-3 col-span-2 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-hud uppercase text-slate-400 tracking-wider">Current Rank</div>
+              <div id="lobby-rank-title" class="font-hud text-base font-bold text-white">Apprentice Martial Artist</div>
+            </div>
+            <span class="text-xl">⚔️</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Animated Character Emblem / Core Showcase -->
+      <div class="flex flex-col items-center justify-center text-center py-4 relative">
+        <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-tr from-cyan-500/20 via-amber-500/10 to-purple-500/20 border-2 border-amber-400/50 flex items-center justify-center float-slow relative shadow-[0_0_50px_rgba(251,191,36,0.25)]">
+          <!-- Inline SVG Emblem of Teng's Martial Silhouette + Orbiting Orbs -->
+          <svg viewBox="0 0 160 160" class="w-36 h-36 sm:w-44 sm:h-44">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
+                <stop offset="55%" stop-color="#22d3ee" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="80" r="68" fill="url(#coreGlow)" />
+            <circle cx="80" cy="80" r="56" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.7" />
+            <!-- 5 Attribute Orbs -->
+            <circle cx="80" cy="18" r="7" fill="#ef4444" stroke="#fecaca" stroke-width="1.5"/>
+            <circle cx="136" cy="60" r="7" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.5"/>
+            <circle cx="116" cy="126" r="7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/>
+            <circle cx="44" cy="126" r="7" fill="#22d3ee" stroke="#cffafe" stroke-width="1.5"/>
+            <circle cx="24" cy="60" r="7" fill="#a855f7" stroke="#e9d5ff" stroke-width="1.5"/>
+            <!-- Stylized Martial Blade & Aura -->
+            <path d="M80 34 L94 74 L86 78 L86 112 L74 112 L74 78 L66 74 Z" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+            <rect x="64" y="96" width="32" height="6" rx="3" fill="#22d3ee"/>
+            <circle cx="80" cy="70" r="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <p class="mt-4 text-xs sm:text-sm font-hud uppercase tracking-[0.2em] text-amber-200/90">
+          16 Fighters • Shrinking Zone • Attribute Drop
+        </p>
+
+        <button id="btn-start-drop" class="btn-gold pulse-gold mt-5 px-10 py-4 rounded-2xl font-epic text-lg sm:text-xl font-black tracking-widest uppercase w-full sm:w-auto">
+          START DROP
+        </button>
+      </div>
+
+      <!-- Right: Loadout & Controls Preview -->
+      <div class="panel-glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-xs font-hud uppercase tracking-widest text-amber-300">Combat Loadout</span>
+          <div class="mt-3 space-y-2.5">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/60">
+              <div class="w-9 h-9 rounded-lg bg-red-500/20 border border-red-400/50 flex items-center justify-center text-lg">⚔️</div>
+              <div>
+                <div class="text-xs font-bold text-white">Qi Slash Combo <span class="text-slate-400 font-normal">(Click / Space)</span></div>
+                <div class="text-[11px] text-slate-400">Fast melee wave. Auto-aims nearest rival.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/60">
+              <div class="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-lg">⚡</div>
+              <div>
+                <div class="text-xs font-bold text-white">Lightning Dash <span class="text-slate-400 font-normal">(Shift / Dash)</span></div>
+                <div class="text-[11px] text-slate-400">High-speed blink with brief invulnerability.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/60">
+              <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-lg">💥</div>
+              <div>
+                <div class="text-xs font-bold text-white">Attribute Burst <span class="text-slate-400 font-normal">(E / Ult)</span></div>
+                <div class="text-[11px] text-slate-400">AoE shockwave when Ultimate hits 100%.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-700/60 flex flex-wrap gap-1.5 text-[10px] font-hud uppercase tracking-wider">
+          <span class="px-2 py-1 rounded bg-red-500/20 text-red-300 border border-red-400/30">Red: +ATK</span>
+          <span class="px-2 py-1 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">Blue: +HP</span>
+          <span class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">Gold: +Armor</span>
+          <span class="px-2 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">Cyan: +Speed</span>
+          <span class="px-2 py-1 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30">Purple: +Crit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-slate-400 font-hud tracking-widest uppercase">
+      Desktop: WASD/Arrows + Mouse • Mobile: Virtual Joystick + Action Buttons
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. IN-GAME HUD (Responsive Desktop & Mobile Overlay)
+       ========================================================= -->
+  <div id="game-hud" class="fixed inset-0 z-20 hidden pointer-events-none">
+    <!-- Top Left: Alive, Kills, Zone Phase & Timer -->
+    <div class="absolute top-3 left-3 flex flex-col gap-2 pointer-events-auto">
+      <div class="flex items-center gap-2">
+        <div class="panel-glass rounded-xl px-3 py-1.5 flex items-center gap-2 border-amber-400/40">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-hud text-xs uppercase text-slate-300">Alive</span>
+          <span id="hud-alive" class="font-hud text-lg font-bold text-white leading-none">16</span>
+        </div>
+        <div class="panel-glass rounded-xl px-3 py-1.5 flex items-center gap-2 border-red-400/40">
+          <span class="text-xs">☠️</span>
+          <span class="font-hud text-xs uppercase text-slate-300">Kills</span>
+          <span id="hud-kills" class="font-hud text-lg font-bold text-red-400 leading-none">0</span>
+        </div>
+        <button id="btn-toggle-audio-hud" class="panel-glass rounded-xl px-2.5 py-1.5 text-xs text-slate-200 hover:border-cyan-400 transition">
+          🔊
+        </button>
+      </div>
+
+      <div class="panel-glass rounded-xl px-3 py-1.5 inline-flex items-center gap-2 border-purple-400/40 w-fit">
+        <span class="text-xs">🌀</span>
+        <span id="hud-zone-phase" class="font-hud text-xs font-bold uppercase text-purple-300">Zone 1</span>
+        <span id="hud-zone-timer" class="font-hud text-sm font-bold text-white">00:25</span>
+      </div>
+
+      <!-- Zone warning badge -->
+      <div id="hud-zone-warning" class="hidden px-3 py-1 rounded-lg bg-purple-600/80 border border-purple-300 text-white font-hud text-xs font-bold uppercase tracking-wider animate-pulse">
+        ⚠ Outside Safe Zone!
+      </div>
+    </div>
+
+    <!-- Top Right: Circular Minimap -->
+    <div class="absolute top-3 right-3 flex flex-col items-end gap-2">
+      <div class="rounded-full p-1 bg-slate-950/75 border-2 border-amber-400/60 shadow-[0_0_20px_rgba(0,0,0,0.65)]">
+        <canvas id="minimap-canvas" width="124" height="124" class="rounded-full block w-[98px] h-[98px] sm:w-[124px] sm:h-[124px]"></canvas>
+      </div>
+      <!-- Kill Feed -->
+      <div id="kill-feed" class="flex flex-col items-end gap-1 max-w-[210px] sm:max-w-[250px]"></div>
+    </div>
+
+    <!-- Bottom Center: Health, Shield, Realm & Attribute Bars -->
+    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[92%] max-w-md flex flex-col gap-1.5">
+      <div class="flex items-center justify-between text-[11px] font-hud font-bold uppercase tracking-wider px-1">
+        <span id="hud-realm" class="text-amber-300 drop-shadow">Mortal • Lv.1</span>
+        <span id="hud-power" class="text-cyan-300 drop-shadow">PWR 120</span>
+      </div>
+
+      <div class="panel-glass rounded-xl p-2 flex flex-col gap-1.5 border-slate-600/60">
+        <!-- Armor Shield Bar -->
+        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-amber-500/30">
+          <div id="hud-shield-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width: 30%;"></div>
+        </div>
+        <!-- HP Bar -->
+        <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-emerald-500/30 relative">
+          <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-150" style="width: 100%;"></div>
+          <span id="hud-hp-text" class="absolute inset-0 flex items-center justify-center text-[10px] font-hud font-bold text-white drop-shadow">
+            150 / 150
+          </span>
+        </div>
+        <!-- Realm XP / Breakthrough Bar -->
+        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+          <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-purple-500 via-cyan-400 to-amber-300 transition-all duration-150" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Left: Virtual Joystick (Mobile / Touch Friendly) -->
+    <div id="joystick-zone" class="absolute bottom-20 left-4 sm:bottom-6 sm:left-6 pointer-events-auto opacity-85 hover:opacity-100 transition">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Action Buttons (Attack, Dash, Ultimate) -->
+    <div class="absolute bottom-20 right-4 sm:bottom-6 sm:right-6 flex items-end gap-3 pointer-events-auto">
+      <!-- Dash Button -->
+      <button id="btn-dash" class="action-btn w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-b from-cyan-500/85 to-blue-800/90 border-2 border-cyan-300 text-white shadow-[0_0_18px_rgba(34,211,238,0.45)]">
+        <span class="text-lg leading-none">⚡</span>
+        <span class="text-[10px] tracking-wider">Dash</span>
+        <div id="dash-cd-overlay" class="absolute inset-0 bg-slate-950/75 flex items-center justify-center text-xs font-bold text-cyan-200 hidden">0.0</div>
+      </button>
+
+      <!-- Ultimate Button -->
+      <button id="btn-ult" class="action-btn w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-b from-amber-500/85 to-orange-800/90 border-2 border-amber-300 text-white shadow-[0_0_18px_rgba(251,191,36,0.45)] mb-6">
+        <span class="text-lg leading-none">💥</span>
+        <span id="ult-pct-text" class="text-[10px] tracking-wider">0%</span>
+        <div id="ult-cd-overlay" class="absolute inset-0 bg-slate-950/70"></div>
+      </button>
+
+      <!-- Main Attack Button -->
+      <button id="btn-attack" class="action-btn w-20 h-20 sm:w-22 sm:h-22 bg-gradient-to-b from-red-500 to-rose-800 border-2 border-amber-300 text-white shadow-[0_0_24px_rgba(239,68,68,0.55)]">
+        <span class="text-2xl leading-none">⚔️</span>
+        <span class="text-xs tracking-wider">Slash</span>
+      </button>
+    </div>
+
+    <!-- Breakthrough Banner Popup -->
+    <div id="breakthrough-banner" class="hidden absolute top-24 left-1/2 -translate-x-1/2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500/90 via-yellow-400/95 to-amber-500/90 border-2 border-white text-slate-950 shadow-[0_0_35px_rgba(251,191,36,0.85)] text-center">
+      <div class="font-hud text-[10px] font-bold uppercase tracking-[0.25em]">Realm Breakthrough!</div>
+      <div id="breakthrough-title" class="font-epic text-lg sm:text-xl font-black">QI DISCIPLE</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. VICTORY ("BOOYAH!") / DEFEAT SUMMARY MODAL
+       ========================================================= -->
+  <section id="result-screen" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="panel-glass rounded-3xl p-6 sm:p-8 max-w-md w-full text-center border-2 border-amber-400/60">
+      <div id="result-badge" class="inline-block px-4 py-1 rounded-full text-xs font-hud font-bold uppercase tracking-widest mb-3 bg-amber-500/20 text-amber-300 border border-amber-400/50">
+        Trial Complete
+      </div>
+
+      <h2 id="result-title" class="font-epic text-3xl sm:text-4xl font-black text-amber-300 tracking-wider mb-1">
+        BOOYAH!
+      </h2>
+      <p id="result-subtitle" class="text-sm font-hud uppercase tracking-widest text-cyan-300 mb-6">
+        Supreme Martial Artist
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-6 text-left">
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-3">
+          <div class="text-[10px] font-hud uppercase text-slate-400">Final Rank</div>
+          <div id="res-rank" class="font-hud text-2xl font-bold text-amber-300">#1</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-3">
+          <div class="text-[10px] font-hud uppercase text-slate-400">Eliminations</div>
+          <div id="res-kills" class="font-hud text-2xl font-bold text-red-400">0</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-3">
+          <div class="text-[10px] font-hud uppercase text-slate-400">Orbs Collected</div>
+          <div id="res-orbs" class="font-hud text-2xl font-bold text-cyan-300">0</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-3">
+          <div class="text-[10px] font-hud uppercase text-slate-400">Realm Reached</div>
+          <div id="res-realm" class="font-hud text-lg font-bold text-white leading-tight">Mortal</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-play-again" class="btn-gold rounded-xl py-3.5 font-epic font-black tracking-widest uppercase w-full">
+          PLAY AGAIN
+        </button>
+        <button id="btn-back-lobby" class="py-2.5 rounded-xl border border-slate-600 bg-slate-900/70 text-slate-300 hover:border-amber-400 hover:text-amber-300 font-hud font-bold uppercase tracking-widest text-xs transition">
+          Return to Lobby
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /*************************************************************************
+     * MARTIAL REALM: REBORN — Self-Contained HTML5 Battle Royale Engine
+     *************************************************************************/
+
+    // =======================================================================
+    // 1. AUDIO MANAGER (Web Audio API — zero external sound files needed)
+    // =======================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function tone(freqStart, freqEnd, duration, type = 'sine', vol = 0.12) {
+        if (muted) return;
+        ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      return {
+        toggleMute() {
+          muted = !muted;
+          return muted;
+        },
+        isMuted() { return muted; },
+        slash() { tone(520, 140, 0.11, 'sawtooth', 0.08); },
+        hit() { tone(190, 65, 0.12, 'triangle', 0.14); },
+        dash() { tone(320, 860, 0.16, 'sine', 0.09); },
+        orb() { tone(560, 1080, 0.12, 'sine', 0.07); },
+        breakthrough() {
+          if (muted) return;
+          tone(330, 660, 0.22, 'triangle', 0.12);
+          setTimeout(() => tone(495, 990, 0.28, 'sine', 0.12), 110);
+          setTimeout(() => tone(660, 1320, 0.4, 'triangle', 0.14), 240);
+        },
+        ult() {
+          if (muted) return;
+          tone(160, 48, 0.55, 'sawtooth', 0.16);
+          tone(680, 180, 0.45, 'triangle', 0.12);
+        },
+        kill() {
+          if (muted) return;
+          tone(440, 880, 0.15, 'square', 0.06);
+          setTimeout(() => tone(660, 1040, 0.2, 'triangle', 0.08), 80);
+        },
+        victory() {
+          if (muted) return;
+          [523, 659, 784, 1046].forEach((f, i) => {
+            setTimeout(() => tone(f, f * 1.02, 0.28, 'triangle', 0.11), i * 120);
+          });
+        },
+        defeat() {
+          if (muted) return;
+          [320, 260, 200].forEach((f, i) => {
+            setTimeout(() => tone(f, f * 0.85, 0.32, 'sawtooth', 0.08), i * 150);
+          });
+        }
+      };
+    })();
+
+    // =======================================================================
+    // 2. INTRO & LOBBY PARTICLE CANVAS
+    // =======================================================================
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgParticles = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBgCanvas);
+    resizeBgCanvas();
+
+    for (let i = 0; i < 60; i++) {
+      bgParticles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.5 + 0.8,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: -Math.random() * 0.65 - 0.15,
+        color: Math.random() > 0.45 ? '#fbbf24' : '#22d3ee',
+        alpha: Math.random() * 0.6 + 0.25
+      });
+    }
+
+    function animateBg() {
+      if (!document.getElementById('intro-screen').classList.contains('hidden') ||
+          !document.getElementById('lobby-screen').classList.contains('hidden')) {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (const p of bgParticles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = bgCanvas.height + 10; p.x = Math.random() * bgCanvas.width; }
+          if (p.x < -10) p.x = bgCanvas.width + 10;
+          if (p.x > bgCanvas.width + 10) p.x = -10;
+
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          bgCtx.fillStyle = p.color;
+          bgCtx.globalAlpha = p.alpha;
+          bgCtx.shadowBlur = 10;
+          bgCtx.shadowColor = p.color;
+          bgCtx.fill();
+        }
+        bgCtx.globalAlpha = 1;
+        bgCtx.shadowBlur = 0;
+      }
+      requestAnimationFrame(animateBg);
+    }
+
+    // Typewriter story intro
+    const STORY_LINE =
+      "In the old world, capitalists and ministers ruled everything. Reborn in a parallel world where Martial Arts is supreme, billionaires and officials bow before Martial Artists—and schools teach combat over science and math. Enter the Academy Trial. Pick up attributes. Survive the Zone.";
+    const storyEl = document.getElementById('story-text');
+    let storyIdx = 0;
+    let storyTimer = null;
+
+    function playStoryTypewriter() {
+      clearInterval(storyTimer);
+      storyIdx = 0;
+      storyEl.textContent = '';
+      storyTimer = setInterval(() => {
+        storyIdx++;
+        storyEl.textContent = STORY_LINE.slice(0, storyIdx);
+        if (storyIdx >= STORY_LINE.length) clearInterval(storyTimer);
+      }, 24);
+    }
+
+    // =======================================================================
+    // 3. LOCAL STORAGE PROFILE STATS
+    // =======================================================================
+    const SAVE_KEY = 'martial_realm_reborn_stats_v1';
+    let profileStats = { wins: 0, bestPower: 120 };
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) profileStats = { ...profileStats, ...JSON.parse(raw) };
+    } catch (e) {}
+
+    function saveStats() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(profileStats)); } catch (e) {}
+      document.getElementById('lobby-wins').textContent = profileStats.wins;
+      document.getElementById('lobby-power').textContent = profileStats.bestPower;
+      const rankTitle =
+        profileStats.wins >= 5 ? 'Supreme Martial Sovereign' :
+        profileStats.wins >= 2 ? 'Academy Grandmaster' :
+        profileStats.wins >= 1 ? 'Martial Warrior' : 'Apprentice Martial Artist';
+      document.getElementById('lobby-rank-title').textContent = rankTitle;
+      document.getElementById('lobby-rank-badge').textContent = rankTitle.split(' ')[0];
+    }
+
+    // =======================================================================
+    // 4. GAME CONSTANTS & REALM PROGRESSION
+    // =======================================================================
+    const WORLD_SIZE = 2200;
+    const TOTAL_FIGHTERS = 16;
+
+    const REALMS = [
+      { name: 'Mortal', xp: 0, color: '#94a3b8', bonusAtk: 0, bonusHp: 0 },
+      { name: 'Qi Disciple', xp: 80, color: '#22d3ee', bonusAtk: 6, bonusHp: 30 },
+      { name: 'Martial Warrior', xp: 200, color: '#3b82f6', bonusAtk: 10, bonusHp: 50 },
+      { name: 'Grandmaster', xp: 360, color: '#a855f7', bonusAtk: 16, bonusHp: 80 },
+      { name: 'Martial Sovereign', xp: 560, color: '#fbbf24', bonusAtk: 24, bonusHp: 120 }
+    ];
+
+    const ORB_TYPES = [
+      { id: 'fire', name: 'Fire Qi', color: '#ef4444', glow: '#fca5a5', label: '+ATK' },
+      { id: 'spirit', name: 'Spirit', color: '#3b82f6', glow: '#93c5fd', label: '+HP' },
+      { id: 'body', name: 'Golden Body', color: '#fbbf24', glow: '#fef08a', label: '+Armor' },
+      { id: 'lightning', name: 'Lightning Step', color: '#22d3ee', glow: '#a5f3fc', label: '+Speed' },
+      { id: 'shadow', name: 'Shadow Sense', color: '#a855f7', glow: '#d8b4fe', label: '+Crit' }
+    ];
+
+    // Arena obstacles (Parallel Martial Academy District layout)
+    const OBSTACLES = [
+      // Center Dojo Courtyard Pillars
+      { x: 960, y: 960, w: 56, h: 56, type: 'pillar' },
+      { x: 1184, y: 960, w: 56, h: 56, type: 'pillar' },
+      { x: 960, y: 1184, w: 56, h: 56, type: 'pillar' },
+      { x: 1184, y: 1184, w: 56, h: 56, type: 'pillar' },
+      // Stone Walls
+      { x: 560, y: 600, w: 220, h: 40, type: 'wall' },
+      { x: 1420, y: 600, w: 220, h: 40, type: 'wall' },
+      { x: 560, y: 1560, w: 220, h: 40, type: 'wall' },
+      { x: 1420, y: 1560, w: 220, h: 40, type: 'wall' },
+      { x: 520, y: 980, w: 40, h: 240, type: 'wall' },
+      { x: 1640, y: 980, w: 40, h: 240, type: 'wall' },
+      // Outer Training Ruins
+      { x: 320, y: 320, w: 70, h: 70, type: 'pillar' },
+      { x: 1810, y: 320, w: 70, h: 70, type: 'pillar' },
+      { x: 320, y: 1810, w: 70, h: 70, type: 'pillar' },
+      { x: 1810, y: 1810, w: 70, h: 70, type: 'pillar' }
+    ];
+
+    // Bamboo Garden Zones (cosmetic terrain areas)
+    const BAMBOO_ZONES = [
+      { x: 260, y: 1080, r: 170 },
+      { x: 1940, y: 1080, r: 170 },
+      { x: 1100, y: 280, r: 160 },
+      { x: 1100, y: 1920, r: 160 }
+    ];
+
+    // =======================================================================
+    // 5. CORE GAME STATE
+    // =======================================================================
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimap-canvas');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    let gameState = 'intro'; // 'intro' | 'lobby' | 'playing' | 'ended'
+    let fighters = [];
+    let player = null;
+    let orbs = [];
+    let crates = [];
+    let slashArcs = [];
+    let particles = [];
+    let floatingTexts = [];
+    let afterimages = [];
+    let shockwaves = [];
+
+    let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, shake: 0 };
+    let zone = {
+      x: WORLD_SIZE / 2,
+      y: WORLD_SIZE / 2,
+      radius: 1350,
+      targetX: WORLD_SIZE / 2,
+      targetY: WORLD_SIZE / 2,
+      targetRadius: 720,
+      phase: 1,
+      timer: 25,
+      shrinking: false,
+      dmgPerSec: 6
+    };
+
+    let lastTime = 0;
+    let rafId = null;
+
+    // Input state
+    const keys = {};
+    let mouse = { x: 0, y: 0, active: false };
+    let joystick = { active: false, id: null, dx: 0, dy: 0, originX: 0, originY: 0 };
+
+    // Resize main game canvas
+    function resizeGameCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeGameCanvas);
+    resizeGameCanvas();
+
+    // =======================================================================
+    // 6. HELPERS & UI UTILITIES
+    // =======================================================================
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function addKillFeed(text, isPlayer = false) {
+      const feed = document.getElementById('kill-feed');
+      const div = document.createElement('div');
+      div.className = `kill-item px-2.5 py-1 rounded-lg text-[11px] font-hud font-bold border backdrop-blur-sm ${
+        isPlayer
+          ? 'bg-amber-500/85 border-yellow-200 text-slate-950'
+          : 'bg-slate-900/80 border-slate-600/70 text-slate-200'
+      }`;
+      div.textContent = text;
+      feed.prepend(div);
+      while (feed.children.length > 4) feed.removeChild(feed.lastChild);
+      setTimeout(() => { if (div.parentNode) div.remove(); }, 5000);
+    }
+
+    function addFloatingText(x, y, text, color = '#fde047', size = 14) {
+      floatingTexts.push({ x, y, text, color, size, life: 0.95, vy: -42 });
+    }
+
+    function spawnBurst(x, y, color, count = 12, speed = 150) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * speed + 40;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: Math.random() * 3.5 + 1.5,
+          color,
+          life: Math.random() * 0.4 + 0.2
+        });
+      }
+    }
+
+    function showBreakthroughBanner(realmName) {
+      const banner = document.getElementById('breakthrough-banner');
+      document.getElementById('breakthrough-title').textContent = realmName.toUpperCase();
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 2200);
+    }
+
+    function resolveObstacles(entity) {
+      const r = entity.radius;
+      entity.x = clamp(entity.x, r + 20, WORLD_SIZE - r - 20);
+      entity.y = clamp(entity.y, r + 20, WORLD_SIZE - r - 20);
+
+      for (const o of OBSTACLES) {
+        const closestX = clamp(entity.x, o.x, o.x + o.w);
+        const closestY = clamp(entity.y, o.y, o.y + o.h);
+        const dx = entity.x - closestX;
+        const dy = entity.y - closestY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < r * r) {
+          const d = Math.sqrt(d2) || 0.001;
+          const overlap = r - d;
+          entity.x += (dx / d) * overlap;
+          entity.y += (dy / d) * overlap;
+        }
+      }
+    }
+
+    // =======================================================================
+    // 7. ENTITY SPAWNING & MATCH INITIALIZATION
+    // =======================================================================
+    function createFighter(id, name, isPlayer, x, y) {
+      return {
+        id, name, isPlayer,
+        x, y, radius: 18,
+        angle: 0,
+        hp: isPlayer ? 150 : 120,
+        maxHp: isPlayer ? 150 : 120,
+        shield: isPlayer ? 30 : 15,
+        maxShield: 120,
+        atk: isPlayer ? 26 : 18,
+        speed: isPlayer ? 245 : 195,
+        crit: isPlayer ? 0.12 : 0.06,
+        xp: 0,
+        realmIndex: 0,
+        orbsCollected: 0,
+        kills: 0,
+        alive: true,
+        atkCd: 0,
+        dashCd: 0,
+        dashMaxCd: 2.8,
+        dashTimer: 0,
+        dashDx: 0,
+        dashDy: 0,
+        invuln: 0,
+        ultCharge: 0,
+        hitFlash: 0,
+        aiStateTimer: rand(0.5, 2.0),
+        aiMoveAngle: Math.random() * Math.PI * 2,
+        aiTarget: null,
+        color: isPlayer ? '#fbbf24' : `hsl(${Math.floor(rand(170, 350))}, 75%, 60%)`
+      };
+    }
+
+    function spawnOrb(x, y, typeIndex = -1) {
+      const t = typeIndex >= 0 ? ORB_TYPES[typeIndex] : ORB_TYPES[Math.floor(Math.random() * ORB_TYPES.length)];
+      orbs.push({
+        x: x + rand(-22, 22),
+        y: y + rand(-22, 22),
+        type: t,
+        value: Math.floor(rand(10, 22)),
+        bob: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnCratesAndOrbs() {
+      crates = [];
+      orbs = [];
+      for (let i = 0; i < 18; i++) {
+        crates.push({
+          x: rand(180, WORLD_SIZE - 180),
+          y: rand(180, WORLD_SIZE - 180),
+          hp: 40,
+          radius: 16
+        });
+      }
+      for (let i = 0; i < 42; i++) {
+        spawnOrb(rand(160, WORLD_SIZE - 160), rand(160, WORLD_SIZE - 160));
+      }
+    }
+
+    function startMatch() {
+      document.getElementById('intro-screen').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+      canvas.classList.remove('hidden');
+      document.getElementById('kill-feed').innerHTML = '';
+
+      fighters = [];
+      slashArcs = [];
+      particles = [];
+      floatingTexts = [];
+      afterimages = [];
+      shockwaves = [];
+
+      // Reset shrinking safe zone
+      const targetOffsetX = rand(-340, 340);
+      const targetOffsetY = rand(-340, 340);
+      zone = {
+        x: WORLD_SIZE / 2,
+        y: WORLD_SIZE / 2,
+        radius: 1380,
+        targetX: WORLD_SIZE / 2 + targetOffsetX,
+        targetY: WORLD_SIZE / 2 + targetOffsetY,
+        targetRadius: 720,
+        phase: 1,
+        timer: 22,
+        shrinking: false,
+        dmgPerSec: 6
+      };
+
+      // Spawn Teng (Player) in a ring around the courtyard
+      const pAng = Math.random() * Math.PI * 2;
+      player = createFighter(0, 'Teng', true, WORLD_SIZE / 2 + Math.cos(pAng) * 280, WORLD_SIZE / 2 + Math.sin(pAng) * 280);
+      fighters.push(player);
+
+      // Spawn 15 AI Martial Artist rivals
+      for (let i = 1; i < TOTAL_FIGHTERS; i++) {
+        const ang = (i / (TOTAL_FIGHTERS - 1)) * Math.PI * 2 + rand(-0.2, 0.2);
+        const rad = rand(380, 920);
+        const rx = clamp(WORLD_SIZE / 2 + Math.cos(ang) * rad, 120, WORLD_SIZE - 120);
+        const ry = clamp(WORLD_SIZE / 2 + Math.sin(ang) * rad, 120, WORLD_SIZE - 120);
+        fighters.push(createFighter(i, `Rival #${i}`, false, rx, ry));
+      }
+
+      spawnCratesAndOrbs();
+      camera.x = player.x;
+      camera.y = player.y;
+      camera.shake = 0;
+
+      gameState = 'playing';
+      lastTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(gameLoop);
+      addKillFeed('Academy Trial Started! 16 Fighters Dropped.', true);
+    }
+
+    // =======================================================================
+    // 8. COMBAT, ATTRIBUTE PICKUPS & REALM BREAKTHROUGH
+    // =======================================================================
+    function calculatePower(f) {
+      return Math.round(f.atk * 3 + f.maxHp * 0.4 + f.shield * 0.8 + (f.realmIndex + 1) * 40);
+    }
+
+    function applyOrb(f, orb) {
+      f.orbsCollected++;
+      f.xp += 18;
+      if (f.isPlayer) {
+        f.ultCharge = Math.min(100, f.ultCharge + 10);
+        SoundFX.orb();
+      }
+      const t = orb.type;
+      let msg = '';
+      if (t.id === 'fire') {
+        f.atk += 3;
+        msg = `+${orb.value} Fire Qi`;
+      } else if (t.id === 'spirit') {
+        f.maxHp += 10;
+        f.hp = Math.min(f.maxHp, f.hp + 26);
+        msg = `+26 Spirit`;
+      } else if (t.id === 'body') {
+        f.shield = Math.min(f.maxShield, f.shield + 22);
+        msg = `+22 Armor`;
+      } else if (t.id === 'lightning') {
+        f.speed = Math.min(350, f.speed + 8);
+        msg = `+8 Speed`;
+      } else if (t.id === 'shadow') {
+        f.crit = Math.min(0.55, f.crit + 0.03);
+        f.dashMaxCd = Math.max(1.2, f.dashMaxCd - 0.12);
+        msg = `+Crit & Dash`;
+      }
+      if (f.isPlayer) addFloatingText(f.x, f.y - 24, msg, t.glow, 13);
+
+      // Check Realm Breakthrough
+      const nextIdx = f.realmIndex + 1;
+      if (nextIdx < REALMS.length && f.xp >= REALMS[nextIdx].xp) {
+        f.realmIndex = nextIdx;
+        const realm = REALMS[nextIdx];
+        f.atk += realm.bonusAtk;
+        f.maxHp += realm.bonusHp;
+        f.hp = Math.min(f.maxHp, f.hp + realm.bonusHp);
+        f.shield = Math.min(f.maxShield, f.shield + 35);
+        spawnBurst(f.x, f.y, realm.color, 26, 220);
+        shockwaves.push({ x: f.x, y: f.y, r: 10, maxR: 120, color: realm.color, life: 0.45 });
+        if (f.isPlayer) {
+          SoundFX.breakthrough();
+          showBreakthroughBanner(realm.name);
+        }
+      }
+    }
+
+    function damageFighter(target, amount, attacker) {
+      if (!target.alive || target.invuln > 0) return;
+
+      let dmg = amount;
+      let isCrit = false;
+      if (attacker && Math.random() < attacker.crit) {
+        dmg = Math.round(dmg * 1.6);
+        isCrit = true;
+      }
+
+      if (target.shield > 0) {
+        const absorbed = Math.min(target.shield, dmg);
+        target.shield -= absorbed;
+        dmg -= absorbed;
+      }
+      target.hp -= dmg;
+      target.hitFlash = 0.14;
+
+      if (attacker && attacker.isPlayer) {
+        camera.shake = Math.max(camera.shake, isCrit ? 7 : 4);
+        SoundFX.hit();
+        addFloatingText(target.x, target.y - 20, isCrit ? `CRIT ${amount * 1.6 | 0}!` : `${amount}`, isCrit ? '#fbbf24' : '#ffffff', isCrit ? 17 : 13);
+      } else if (target.isPlayer) {
+        camera.shake = Math.max(camera.shake, 6);
+      }
+
+      spawnBurst(target.x, target.y, isCrit ? '#fbbf24' : '#ef4444', 6, 120);
+
+      if (target.hp <= 0) {
+        target.hp = 0;
+        target.alive = false;
+        spawnBurst(target.x, target.y, target.color, 20, 210);
+        // Drop attribute orbs loot
+        for (let i = 0; i < 3; i++) spawnOrb(target.x, target.y);
+
+        if (attacker) {
+          attacker.kills++;
+          if (attacker.isPlayer) {
+            attacker.ultCharge = Math.min(100, attacker.ultCharge + 28);
+            SoundFX.kill();
+          }
+          addKillFeed(`${attacker.name} eliminated ${target.name}`, attacker.isPlayer);
+        } else {
+          addKillFeed(`Zone claimed ${target.name}`, false);
+        }
+
+        checkMatchEnd();
+      }
+    }
+
+    function performSlash(f) {
+      if (!f.alive || f.atkCd > 0) return;
+      f.atkCd = f.isPlayer ? 0.28 : 0.65;
+
+      // Player auto-aims nearest enemy in range if not using mouse actively
+      if (f.isPlayer) {
+        let nearest = null;
+        let minD = 160;
+        for (const other of fighters) {
+          if (other !== f && other.alive) {
+            const d = dist(f, other);
+            if (d < minD) { minD = d; nearest = other; }
+          }
+        }
+        if (nearest) {
+          f.angle = Math.atan2(nearest.y - f.y, nearest.x - f.x);
+        } else if (mouse.active) {
+          const worldMX = camera.x - canvas.width / 2 + mouse.x;
+          const worldMY = camera.y - canvas.height / 2 + mouse.y;
+          f.angle = Math.atan2(worldMY - f.y, worldMX - f.x);
+        }
+        SoundFX.slash();
+      }
+
+      const range = 92;
+      const arcSpan = Math.PI * 0.72;
+      slashArcs.push({
+        x: f.x, y: f.y, angle: f.angle, radius: range,
+        color: f.isPlayer ? '#fbbf24' : '#ef4444',
+        life: 0.16, maxLife: 0.16
+      });
+
+      // Hit fighters in arc
+      for (const other of fighters) {
+        if (other === f || !other.alive) continue;
+        const d = dist(f, other);
+        if (d <= range + other.radius) {
+          let diff = Math.atan2(other.y - f.y, other.x - f.x) - f.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) <= arcSpan / 2 + 0.25) {
+            damageFighter(other, f.atk, f);
+            if (f.isPlayer) f.ultCharge = Math.min(100, f.ultCharge + 8);
+          }
+        }
+      }
+
+      // Hit loot crates
+      for (let i = crates.length - 1; i >= 0; i--) {
+        const c = crates[i];
+        if (dist(f, c) <= range + c.radius) {
+          c.hp -= f.atk;
+          spawnBurst(c.x, c.y, '#fbbf24', 5, 90);
+          if (c.hp <= 0) {
+            for (let k = 0; k < 2; k++) spawnOrb(c.x, c.y);
+            crates.splice(i, 1);
+          }
+        }
+      }
+    }
+
+    function performDash(f) {
+      if (!f.alive || f.dashCd > 0) return;
+      f.dashCd = f.dashMaxCd;
+      f.dashTimer = 0.18;
+      f.invuln = 0.28;
+      f.dashDx = Math.cos(f.angle);
+      f.dashDy = Math.sin(f.angle);
+      if (f.isPlayer) {
+        SoundFX.dash();
+        camera.shake = Math.max(camera.shake, 3);
+      }
+    }
+
+    function performUltimate(f) {
+      if (!f.alive || f.ultCharge < 100) return;
+      f.ultCharge = 0;
+      const blastRadius = 210;
+      shockwaves.push({ x: f.x, y: f.y, r: 16, maxR: blastRadius, color: '#fbbf24', life: 0.45 });
+      shockwaves.push({ x: f.x, y: f.y, r: 10, maxR: blastRadius * 0.78, color: '#22d3ee', life: 0.35 });
+      spawnBurst(f.x, f.y, '#fde047', 34, 300);
+      if (f.isPlayer) {
+        SoundFX.ult();
+        camera.shake = 12;
+        addFloatingText(f.x, f.y - 36, 'ATTRIBUTE BURST!', '#fde047', 18);
+      }
+      for (const other of fighters) {
+        if (other !== f && other.alive && dist(f, other) <= blastRadius) {
+          damageFighter(other, Math.round(f.atk * 2.4), f);
+        }
+      }
+    }
+
+    function checkMatchEnd() {
+      if (gameState !== 'playing') return;
+      const aliveFighters = fighters.filter(f => f.alive);
+      if (!player.alive) {
+        endMatch(false, aliveFighters.length + 1);
+      } else if (aliveFighters.length === 1 && aliveFighters[0].isPlayer) {
+        endMatch(true, 1);
+      }
+    }
+
+    function endMatch(won, finalRank) {
+      gameState = 'ended';
+      const pwr = calculatePower(player);
+      if (pwr > profileStats.bestPower) profileStats.bestPower = pwr;
+      if (won) profileStats.wins++;
+      saveStats();
+
+      if (won) SoundFX.victory(); else SoundFX.defeat();
+
+      document.getElementById('game-hud').classList.add('hidden');
+      const resScreen = document.getElementById('result-screen');
+      resScreen.classList.remove('hidden');
+      resScreen.classList.add('flex');
+
+      document.getElementById('result-title').textContent = won ? 'BOOYAH!' : 'ELIMINATED';
+      document.getElementById('result-title').className = won
+        ? 'font-epic text-3xl sm:text-4xl font-black text-amber-300 tracking-wider mb-1'
+        : 'font-epic text-3xl sm:text-4xl font-black text-red-400 tracking-wider mb-1';
+      document.getElementById('result-subtitle').textContent = won ? 'Supreme Martial Artist' : 'Defeated in the Academy Trial';
+      document.getElementById('res-rank').textContent = `#${finalRank}`;
+      document.getElementById('res-kills').textContent = player.kills;
+      document.getElementById('res-orbs').textContent = player.orbsCollected;
+      document.getElementById('res-realm').textContent = REALMS[player.realmIndex].name;
+    }
+
+    // =======================================================================
+    // 9. UPDATE LOOP (Player, AI, Shrinking Zone, Particles)
+    // =======================================================================
+    function updateZone(dt) {
+      zone.timer -= dt;
+      if (zone.timer <= 0) {
+        if (!zone.shrinking) {
+          zone.shrinking = true;
+          zone.timer = 14;
+        } else {
+          zone.shrinking = false;
+          zone.phase++;
+          zone.dmgPerSec += 4;
+          zone.timer = Math.max(10, 20 - zone.phase * 2);
+          zone.targetRadius = Math.max(120, zone.radius * 0.56);
+          zone.targetX = clamp(zone.x + rand(-180, 180), 260, WORLD_SIZE - 260);
+          zone.targetY = clamp(zone.y + rand(-180, 180), 260, WORLD_SIZE - 260);
+        }
+      }
+      if (zone.shrinking) {
+        const rate = dt * 0.25;
+        zone.radius += (zone.targetRadius - zone.radius) * rate;
+        zone.x += (zone.targetX - zone.x) * rate;
+        zone.y += (zone.targetY - zone.y) * rate;
+      }
+    }
+
+    function updateFighterAI(f, dt) {
+      const distToZoneCenter = Math.hypot(f.x - zone.x, f.y - zone.y);
+      if (distToZoneCenter > zone.radius - 70) {
+        // Move inside safe zone urgently
+        f.aiMoveAngle = Math.atan2(zone.y - f.y, zone.x - f.x);
+        f.x += Math.cos(f.aiMoveAngle) * f.speed * dt;
+        f.y += Math.sin(f.aiMoveAngle) * f.speed * dt;
+        f.angle = f.aiMoveAngle;
+        return;
+      }
+
+      // Find nearest alive fighter
+      let nearest = null;
+      let minD = 320;
+      for (const other of fighters) {
+        if (other !== f && other.alive) {
+          const d = dist(f, other);
+          if (d < minD) { minD = d; nearest = other; }
+        }
+      }
+
+      if (nearest) {
+        f.angle = Math.atan2(nearest.y - f.y, nearest.x - f.x);
+        if (minD > 72) {
+          f.x += Math.cos(f.angle) * f.speed * 0.92 * dt;
+          f.y += Math.sin(f.angle) * f.speed * 0.92 * dt;
+        } else {
+          performSlash(f);
+        }
+      } else {
+        // Seek nearest orb or wander
+        f.aiStateTimer -= dt;
+        let nearOrb = null;
+        let minOrbD = 260;
+        for (const o of orbs) {
+          const d = dist(f, o);
+          if (d < minOrbD) { minOrbD = d; nearOrb = o; }
+        }
+        if (nearOrb) {
+          f.aiMoveAngle = Math.atan2(nearOrb.y - f.y, nearOrb.x - f.x);
+        } else if (f.aiStateTimer <= 0) {
+          f.aiStateTimer = rand(1.0, 2.5);
+          f.aiMoveAngle = Math.random() * Math.PI * 2;
+        }
+        f.x += Math.cos(f.aiMoveAngle) * f.speed * 0.72 * dt;
+        f.y += Math.sin(f.aiMoveAngle) * f.speed * 0.72 * dt;
+        f.angle = f.aiMoveAngle;
+      }
+    }
+
+    function update(dt) {
+      updateZone(dt);
+
+      // Update fighters
+      for (const f of fighters) {
+        if (!f.alive) continue;
+        if (f.atkCd > 0) f.atkCd -= dt;
+        if (f.dashCd > 0) f.dashCd -= dt;
+        if (f.invuln > 0) f.invuln -= dt;
+        if (f.hitFlash > 0) f.hitFlash -= dt;
+
+        if (f.dashTimer > 0) {
+          f.dashTimer -= dt;
+          f.x += f.dashDx * (f.speed * 2.8) * dt;
+          f.y += f.dashDy * (f.speed * 2.8) * dt;
+          afterimages.push({ x: f.x, y: f.y, r: f.radius, color: f.isPlayer ? '#22d3ee' : f.color, life: 0.22 });
+        } else if (f.isPlayer) {
+          let mx = 0, my = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+          if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+          if (joystick.active) { mx += joystick.dx; my += joystick.dy; }
+          const len = Math.hypot(mx, my);
+          if (len > 0.05) {
+            mx /= Math.max(1, len);
+            my /= Math.max(1, len);
+            f.x += mx * f.speed * dt;
+            f.y += my * f.speed * dt;
+            f.angle = Math.atan2(my, mx);
+          }
+          if (keys['Space']) performSlash(f);
+        } else {
+          updateFighterAI(f, dt);
+        }
+
+        resolveObstacles(f);
+
+        // Safe zone damage check
+        const dz = Math.hypot(f.x - zone.x, f.y - zone.y);
+        if (dz > zone.radius) {
+          damageFighter(f, zone.dmgPerSec * dt, null);
+        }
+      }
+
+      // Magnetic attribute orbs pickup
+      for (let i = orbs.length - 1; i >= 0; i--) {
+        const o = orbs[i];
+        o.bob += dt * 4;
+        let collected = false;
+        for (const f of fighters) {
+          if (!f.alive) continue;
+          const d = dist(f, o);
+          if (d < 86) {
+            const pull = 300 * dt;
+            o.x += ((f.x - o.x) / (d || 1)) * pull;
+            o.y += ((f.y - o.y) / (d || 1)) * pull;
+          }
+          if (d < f.radius + 10) {
+            applyOrb(f, o);
+            collected = true;
+            break;
+          }
+        }
+        if (collected) orbs.splice(i, 1);
+      }
+
+      // Particles & VFX
+      for (let i = slashArcs.length - 1; i >= 0; i--) {
+        slashArcs[i].life -= dt;
+        if (slashArcs[i].life <= 0) slashArcs.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const t = floatingTexts[i];
+        t.y += t.vy * dt; t.life -= dt;
+        if (t.life <= 0) floatingTexts.splice(i, 1);
+      }
+      for (let i = afterimages.length - 1; i >= 0; i--) {
+        afterimages[i].life -= dt;
+        if (afterimages[i].life <= 0) afterimages.splice(i, 1);
+      }
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        s.r += (s.maxR - s.r) * dt * 8;
+        s.life -= dt;
+        if (s.life <= 0) shockwaves.splice(i, 1);
+      }
+
+      // Smooth camera follow + screen shake decay
+      camera.x += (player.x - camera.x) * Math.min(1, dt * 10);
+      camera.y += (player.y - camera.y) * Math.min(1, dt * 10);
+      if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 28);
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const aliveCount = fighters.filter(f => f.alive).length;
+      document.getElementById('hud-alive').textContent = aliveCount;
+      document.getElementById('hud-kills').textContent = player.kills;
+      document.getElementById('hud-zone-phase').textContent = zone.shrinking ? `Shrinking ${zone.phase}` : `Zone ${zone.phase}`;
+      const sec = Math.max(0, Math.ceil(zone.timer));
+      document.getElementById('hud-zone-timer').textContent = `00:${sec < 10 ? '0' : ''}${sec}`;
+
+      const outOfZone = Math.hypot(player.x - zone.x, player.y - zone.y) > zone.radius;
+      document.getElementById('hud-zone-warning').classList.toggle('hidden', !outOfZone);
+
+      const realm = REALMS[player.realmIndex];
+      const nextRealm = REALMS[player.realmIndex + 1];
+      document.getElementById('hud-realm').textContent = `${realm.name} • Lv.${player.realmIndex + 1}`;
+      document.getElementById('hud-power').textContent = `PWR ${calculatePower(player)}`;
+      document.getElementById('hud-hp-bar').style.width = `${clamp((player.hp / player.maxHp) * 100, 0, 100)}%`;
+      document.getElementById('hud-hp-text').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+      document.getElementById('hud-shield-bar').style.width = `${clamp((player.shield / player.maxShield) * 100, 0, 100)}%`;
+
+      const xpPct = nextRealm ? ((player.xp - realm.xp) / (nextRealm.xp - realm.xp)) * 100 : 100;
+      document.getElementById('hud-xp-bar').style.width = `${clamp(xpPct, 0, 100)}%`;
+
+      // Dash cooldown overlay
+      const dashOverlay = document.getElementById('dash-cd-overlay');
+      if (player.dashCd > 0) {
+        dashOverlay.classList.remove('hidden');
+        dashOverlay.textContent = player.dashCd.toFixed(1);
+      } else {
+        dashOverlay.classList.add('hidden');
+      }
+
+      // Ult charge overlay
+      document.getElementById('ult-pct-text').textContent = player.ultCharge >= 100 ? 'READY' : `${Math.floor(player.ultCharge)}%`;
+      document.getElementById('ult-cd-overlay').style.height = `${Math.max(0, 100 - player.ultCharge)}%`;
+    }
+
+    // =======================================================================
+    // 10. RENDERING (Arena, Minimap, Xianxia VFX)
+    // =======================================================================
+    function render() {
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const shakeX = (Math.random() - 0.5) * camera.shake * 2;
+      const shakeY = (Math.random() - 0.5) * camera.shake * 2;
+      const ox = canvas.width / 2 - camera.x + shakeX;
+      const oy = canvas.height / 2 - camera.y + shakeY;
+
+      ctx.save();
+      ctx.translate(ox, oy);
+
+      // Arena floor base
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      // Subtle sci-fi xianxia grid tiles
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      const step = 100;
+      for (let x = 0; x <= WORLD_SIZE; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_SIZE); ctx.stroke();
+      }
+      for (let y = 0; y <= WORLD_SIZE; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke();
+      }
+
+      // Center Courtyard Emblem
+      ctx.save();
+      ctx.translate(WORLD_SIZE / 2, WORLD_SIZE / 2);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, 190, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 130, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      // Bamboo Garden Zones
+      for (const b of BAMBOO_ZONES) {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.28)';
+        ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      // Outer border
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      // Loot Crates
+      for (const c of crates) {
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.fillRect(c.x - c.radius, c.y - c.radius, c.radius * 2, c.radius * 2);
+        ctx.strokeRect(c.x - c.radius, c.y - c.radius, c.radius * 2, c.radius * 2);
+      }
+
+      // Obstacles (Dojo Pillars & Stone Walls)
+      for (const o of OBSTACLES) {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = o.type === 'pillar' ? '#fbbf24' : '#334155';
+        ctx.lineWidth = o.type === 'pillar' ? 2.5 : 2;
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.strokeRect(o.x, o.y, o.w, o.h);
+      }
+
+      // Glowing Attribute Orbs
+      for (const o of orbs) {
+        const by = o.y + Math.sin(o.bob) * 3;
+        ctx.save();
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = o.type.color;
+        ctx.fillStyle = o.type.color;
+        ctx.beginPath(); ctx.arc(o.x, by, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(o.x - 2, by - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Dash Afterimages
+      for (const a of afterimages) {
+        ctx.save();
+        ctx.globalAlpha = a.life * 2;
+        ctx.fillStyle = a.color;
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Shockwaves
+      for (const s of shockwaves) {
+        ctx.save();
+        ctx.globalAlpha = s.life * 2;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Fighters
+      for (const f of fighters) {
+        if (!f.alive) continue;
+        const realm = REALMS[f.realmIndex];
+        ctx.save();
+        ctx.translate(f.x, f.y);
+
+        // Realm Aura ring
+        if (f.realmIndex > 0 || f.isPlayer) {
+          ctx.strokeStyle = f.isPlayer ? realm.color : f.color;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, f.radius + 7, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Direction blade indicator
+        ctx.rotate(f.angle);
+        ctx.fillStyle = f.isPlayer ? '#fef08a' : '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(f.radius + 14, 0);
+        ctx.lineTo(f.radius - 2, -6);
+        ctx.lineTo(f.radius - 2, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Character body
+        ctx.fillStyle = f.hitFlash > 0 ? '#ffffff' : f.color;
+        ctx.strokeStyle = f.isPlayer ? '#22d3ee' : '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, f.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        // Name & mini HP bar above rivals
+        if (!f.isPlayer) {
+          const bw = 34;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(f.x - bw / 2, f.y - 30, bw, 5);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(f.x - bw / 2, f.y - 30, bw * Math.max(0, f.hp / f.maxHp), 5);
+        }
+      }
+
+      // Qi Slash Arcs
+      for (const s of slashArcs) {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+        ctx.globalAlpha = s.life / s.maxLife;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, s.radius - 10, -0.95, 0.95); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Hit Particles
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life * 2);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Floating Text Popups
+      ctx.font = 'bold 14px Rajdhani, sans-serif';
+      ctx.textAlign = 'center';
+      for (const t of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, t.life);
+        ctx.fillStyle = t.color;
+        ctx.font = `bold ${t.size}px Rajdhani, sans-serif`;
+        ctx.fillText(t.text, t.x, t.y);
+        ctx.restore();
+      }
+
+      // Free Fire-style Shrinking Safe Zone Ring
+      ctx.save();
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 6;
+      ctx.shadowBlur = 24;
+      ctx.shadowColor = '#a855f7';
+      ctx.beginPath(); ctx.arc(zone.x, zone.y, zone.radius, 0, Math.PI * 2); ctx.stroke();
+      // Next target safe circle dashed guide
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.arc(zone.targetX, zone.targetY, zone.targetRadius, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+      renderMinimap();
+    }
+
+    function renderMinimap() {
+      const mw = miniCanvas.width;
+      const mh = miniCanvas.height;
+      const scale = mw / WORLD_SIZE;
+
+      miniCtx.clearRect(0, 0, mw, mh);
+      miniCtx.fillStyle = '#090f1d';
+      miniCtx.fillRect(0, 0, mw, mh);
+
+      // Safe zone
+      miniCtx.strokeStyle = '#a855f7';
+      miniCtx.lineWidth = 2;
+      miniCtx.beginPath();
+      miniCtx.arc(zone.x * scale, zone.y * scale, zone.radius * scale, 0, Math.PI * 2);
+      miniCtx.stroke();
+
+      // Crates
+      miniCtx.fillStyle = '#fbbf24';
+      for (const c of crates) {
+        miniCtx.fillRect(c.x * scale - 1.5, c.y * scale - 1.5, 3, 3);
+      }
+
+      // Rivals
+      miniCtx.fillStyle = '#ef4444';
+      for (const f of fighters) {
+        if (!f.alive || f.isPlayer) continue;
+        miniCtx.beginPath();
+        miniCtx.arc(f.x * scale, f.y * scale, 2.3, 0, Math.PI * 2);
+        miniCtx.fill();
+      }
+
+      // Teng (Player)
+      if (player && player.alive) {
+        miniCtx.fillStyle = '#22d3ee';
+        miniCtx.beginPath();
+        miniCtx.arc(player.x * scale, player.y * scale, 3.8, 0, Math.PI * 2);
+        miniCtx.fill();
+      }
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (gameState === 'playing') {
+        update(dt);
+        render();
+        rafId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    // =======================================================================
+    // 11. EVENT LISTENERS (Keyboard, Mouse, Virtual Joystick, Buttons)
+    // =======================================================================
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (gameState === 'playing') {
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') performDash(player);
+        if (e.code === 'KeyE') performUltimate(player);
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    canvas.addEventListener('mousemove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+    canvas.addEventListener('mousedown', e => {
+      if (gameState === 'playing' && e.button === 0) performSlash(player);
+    });
+
+    // Virtual Joystick Touch Controls
+    const joyBase = document.getElementById('joystick-base');
+    const joyKnob = document.getElementById('joystick-knob');
+
+    function handleJoyStart(clientX, clientY) {
+      const rect = joyBase.getBoundingClientRect();
+      joystick.active = true;
+      joystick.originX = rect.left + rect.width / 2;
+      joystick.originY = rect.top + rect.height / 2;
+      handleJoyMove(clientX, clientY);
+    }
+    function handleJoyMove(clientX, clientY) {
+      if (!joystick.active) return;
+      const maxR = 40;
+      let dx = clientX - joystick.originX;
+      let dy = clientY - joystick.originY;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      joystick.dx = dx / maxR;
+      joystick.dy = dy / maxR;
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    }
+    function handleJoyEnd() {
+      joystick.active = false;
+      joystick.dx = 0; joystick.dy = 0;
+      joyKnob.style.transform = `translate(-50%, -50%)`;
+    }
+
+    joyBase.addEventListener('touchstart', e => {
+      e.preventDefault();
+      handleJoyStart(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    joyBase.addEventListener('touchmove', e => {
+      e.preventDefault();
+      handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    joyBase.addEventListener('touchend', handleJoyEnd);
+    joyBase.addEventListener('mousedown', e => handleJoyStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => { if (joystick.active) handleJoyMove(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { if (joystick.active) handleJoyEnd(); });
+
+    // On-screen action buttons
+    const bindAction = (id, fn) => {
+      const el = document.getElementById(id);
+      el.addEventListener('touchstart', e => { e.preventDefault(); if (gameState === 'playing') fn(player); }, { passive: false });
+      el.addEventListener('click', () => { if (gameState === 'playing') fn(player); });
+    };
+    bindAction('btn-attack', performSlash);
+    bindAction('btn-dash', performDash);
+    bindAction('btn-ult', performUltimate);
+
+    // Navigation & Audio buttons
+    function syncAudioLabels() {
+      const muted = SoundFX.isMuted();
+      document.getElementById('btn-toggle-audio-intro').textContent = muted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+      document.getElementById('btn-toggle-audio-lobby').textContent = muted ? '🔇 OFF' : '🔊 ON';
+      document.getElementById('btn-toggle-audio-hud').textContent = muted ? '🔇' : '🔊';
+    }
+    ['btn-toggle-audio-intro', 'btn-toggle-audio-lobby', 'btn-toggle-audio-hud'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => { SoundFX.toggleMute(); syncAudioLabels(); });
+    });
+
+    document.getElementById('btn-skip-intro').addEventListener('click', () => {
+      document.getElementById('intro-screen').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+      document.getElementById('lobby-screen').classList.add('flex');
+      gameState = 'lobby';
+      saveStats();
+    });
+    document.getElementById('btn-replay-intro').addEventListener('click', () => {
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('intro-screen').classList.remove('hidden');
+      gameState = 'intro';
+      playStoryTypewriter();
+    });
+    document.getElementById('btn-start-drop').addEventListener('click', startMatch);
+    document.getElementById('btn-play-again').addEventListener('click', startMatch);
+    document.getElementById('btn-back-lobby').addEventListener('click', () => {
+      document.getElementById('result-screen').classList.add('hidden');
+      canvas.classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+      document.getElementById('lobby-screen').classList.add('flex');
+      gameState = 'lobby';
+    });
+
+    // Boot
+    saveStats();
+    syncAudioLabels();
+    playStoryTypewriter();
+    animateBg();
+  </script>
+</body>
+</html>
